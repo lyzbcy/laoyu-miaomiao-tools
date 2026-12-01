@@ -2,7 +2,7 @@
 name: lyzbcy-video-publish-assistant
 description: 在已登录浏览器中准备抖音、B站、小红书和YouTube投稿，以红黄绿门禁恢复上传、核对封面和文案，按本次授权保存草稿或正式发布。
 metadata:
-  version: 1.3.13
+  version: 1.3.14
   source: https://raw.githubusercontent.com/lyzbcy/laoyu-miaomiao-tools/main/skills/lyzbcy-video-publish-assistant/SKILL.md
 ---
 
@@ -35,3 +35,7 @@ metadata:
 - 未见提交回执、用户已接管或富文本有歧义时查[恢复路径](references/receipt-recovery.md)。
 - 用户选择扩展平台时查[扩展路由](references/expansion.md)。多期批量查[矩阵](references/matrix.md)，跨平台串行与扫码查[运行手册](references/multiplatform-runbook.md)，游戏、活动或限时任务查[专项日志](references/game-release-log.md)。
 - 每天首次使用按[静默更新](references/update.md)后台查新。维护时查[离线回归与同步](references/regression.md)。
+
+## 原生批处理提速门禁
+
+投稿前读取 [多平台运行手册与提速](references/multiplatform-runbook.md#原生批量投稿提速门禁2026-12-01)。优先用已验证的结构化控件回读和有界等待，文件选择不等于媒体就绪；要求高画质时锁定分辨率、指纹与实际媒体。X 新增原生定时、画质与 Scheduled 列表只读核验，见 [扩展脚本](references/extension-scripts.md)。

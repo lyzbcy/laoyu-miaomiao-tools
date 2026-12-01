@@ -34,6 +34,7 @@ ASSET_NAMES = {
     "lyzbcy-fitness-tracker": "lyzbcy-fitness-tracker.zip",
     "lyzbcy-shared-regression": "lyzbcy-shared-regression.zip",
     "software-video-production": "software-video-production.zip",
+    "lyzbcy-laoyu-video-production": "lyzbcy-laoyu-video-production.zip",
     "lyzbcy-video-publish-assistant": "lyzbcy-video-publish-assistant.zip",
     "lyzbcy-study-map": "lyzbcy-study-map.zip",
     "lyzbcy-最后的1%": "lyzbcy-last-1-percent.zip",

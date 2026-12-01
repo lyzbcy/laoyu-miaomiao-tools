@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location('narrate', ROOT/'skills/software-video-production/scripts/narrate.py')
+SPEC = importlib.util.spec_from_file_location('narrate', ROOT/'skills/lyzbcy-laoyu-video-production/scripts/narrate.py')
 M = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(M)
 
@@ -47,8 +47,8 @@ class Narration(unittest.TestCase):
         self.assertFalse(self.output.exists())
 
     def test_skill_routes_to_shipped_default_without_local_model(self):
-        s=(ROOT/'skills/software-video-production/SKILL.md').read_text(encoding='utf8')
-        audio=(ROOT/'skills/software-video-production/docs/audio.md').read_text(encoding='utf8')
+        s=(ROOT/'skills/lyzbcy-laoyu-video-production/SKILL.md').read_text(encoding='utf8')
+        audio=(ROOT/'skills/lyzbcy-laoyu-video-production/docs/audio.md').read_text(encoding='utf8')
         self.assertIn('scripts/narrate.py',s)
         self.assertIn('哈基米',s)
         self.assertIn(M.ENDPOINT,audio)

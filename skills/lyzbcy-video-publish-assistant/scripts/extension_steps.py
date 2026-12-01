@@ -2,10 +2,10 @@
 
 No account, project, tab or credential is bundled. Plan and journal stay private.
 """
-import argparse, hashlib, json, time
+import argparse, hashlib, json, time, datetime
 from urllib.parse import urlparse, parse_qs
 from pathlib import Path
-from browser import Browser, UIError
+from browser import Browser, UIError, digest
 
 
 def save(path, value):
@@ -43,48 +43,141 @@ def mutation(path, plan, step, callback):
 
 def source(plan):
     p = Path(plan['video'])
-    if hashlib.sha256(p.read_bytes()).hexdigest() != plan['video_sha256']:
+    if digest(p) != plan['video_sha256']:
         raise UIError('Video fingerprint changed')
     return str(p.resolve())
 
 
 def x_inspect(b):
-    return b.js("""(()=>{const d=[...document.querySelectorAll('[role=dialog]')].at(-1);
-    if(!d)throw Error('Composer dialog missing');return JSON.stringify({
-    text:d.querySelector('[role=textbox]')?.innerText,body:d.innerText,
+    return b.js(r"""(()=>{const visible=e=>!!e?.getClientRects().length;
+    const all=[...document.querySelectorAll('[data-testid=tweetTextarea_0]')].filter(visible);const modal=all.filter(e=>e.closest('[role=dialog]'));const editors=modal.length?modal:all;
+    if(editors.length!==1)throw Error('Unique X composer not found');const q=editors[0];
+    let d=q;while(d&&!d.querySelector('[data-testid=tweetButton],[data-testid=tweetButtonInline]'))d=d.parentElement;
+    if(!d)throw Error('Composer submit missing');const btn=d.querySelector('[data-testid=tweetButton],[data-testid=tweetButtonInline]');
+    const blocks=[...q.querySelectorAll('[data-block=true]')];const native=(blocks.length?blocks:[q]).map(e=>[...e.querySelectorAll('span[data-text=true]')].map(x=>x.innerText).join('')).join('\n');
+    return JSON.stringify({text:q.innerText,native,body:d.innerText,dialog:!!q.closest('[role=dialog]'),button:btn.getAttribute('data-testid'),disabled:btn.disabled,
     status:[...d.querySelectorAll('[role=status]')].map(x=>x.innerText),
-    video:!!d.querySelector('video'),fileInput:!!d.querySelector('input[data-testid=fileInput]')})})()""")
+    video:!!d.querySelector('video'),duration:d.querySelector('video')?.duration,ready:d.querySelector('video')?.readyState,width:d.querySelector('video')?.videoWidth,height:d.querySelector('video')?.videoHeight,button_text:btn.innerText.trim(),schedule_labels:[...d.querySelectorAll('button,[role=button]')].map(e=>e.innerText.trim()).filter(t=>t.startsWith('Will send on ')),
+    fileInput:!!d.querySelector('input[data-testid=fileInput]'),suggestions:[...document.querySelectorAll('[role=listbox]')].some(visible)})})()""")
+
+
+def x_validate_ready(view, plan):
+    norm=lambda s:' '.join((s or '').split())
+    if norm(view.get('text')) != norm(plan['text']) or norm(view.get('native')) != norm(plan['text']):
+        raise UIError('Native editor text differs; refocus and inspect, never post raw DOM text')
+    if not view['video'] or not any(Path(plan['video']).name in s and 'Ready' in s for s in view['status']) or view.get('disabled'):
+        raise UIError('Current video is not Ready or submit is disabled')
+    if plan.get('duration_seconds') is not None and abs((view.get('duration') or 0)-plan['duration_seconds'])>1:
+        raise UIError('Current video duration differs')
+    if plan.get('resolution') is not None and [view.get('width'),view.get('height')]!=plan['resolution']:
+        raise UIError('Current video preview resolution differs from approved release')
+    if plan.get('schedule_iso'):
+        expected=x_schedule_label(plan['schedule_iso'])
+        if view.get('button_text')!='Schedule' or expected not in view.get('schedule_labels',[]):
+            raise UIError('Native schedule button/date mismatch; do not submit')
+    elif view.get('button_text')=='Schedule':
+        raise UIError('Unexpected scheduled composer; do not submit immediate plan')
+
+
+def x_dismiss_suggestions(b):
+    if not x_inspect(b)['suggestions']:return
+    # The autocomplete adds an overlay in front of the submit/disclosure controls.
+    # Click real noninteractive space outside it; do not select a suggested tag.
+    target=b.js(r"""(()=>{const q=document.querySelector('[role=dialog] [data-testid=tweetTextarea_0]')||document.querySelector('[data-testid=tweetTextarea_0]'),r=q.getBoundingClientRect();
+    const x=Math.min(innerWidth-8,r.right+15),y=Math.max(8,r.bottom+10),e=document.elementFromPoint(x,y);
+    return e&&!e.closest('a,button,input,[role=button],[role=listbox],[contenteditable=true]')?{x,y}:null})()""")
+    if not target:raise UIError('Hashtag suggestions cover composer; dismiss without changing text')
+    b.point(target['x'],target['y']);b.wait(lambda:not x_inspect(b)['suggestions'],timeout=5)
+
+
+def x_native_ai(b, enabled=True):
+    x_dismiss_suggestions(b)
+    scope='[role=dialog] ' if x_inspect(b)['dialog'] else ''
+    b.tap(selector=scope+'[data-testid=contentDisclosureButton]')
+    def read():
+        return b.js(r"""(()=>{const d=[...document.querySelectorAll('[role=dialog]')].find(e=>e.innerText.includes('Content disclosure')&&e.innerText.includes('Made with AI'));
+        if(!d)return null;const a=[...d.querySelectorAll('input[role=switch]')].filter(x=>x.parentElement.parentElement.parentElement.innerText.trim().startsWith('Made with AI')||x.parentElement.parentElement.innerText.trim()==='Made with AI');
+        if(a.length!==1)return null;const e=a[0],r=e.getBoundingClientRect();const done=[...d.querySelectorAll('button,[role=button]')].filter(x=>x.innerText.trim()==='Done');if(done.length!==1)return null;const dr=done[0].getBoundingClientRect();return {checked:e.checked,x:r.x+r.width/2,y:r.y+r.height/2,done:{x:dr.x+dr.width/2,y:dr.y+dr.height/2}}})()""")
+    state=b.wait(read,timeout=8)
+    if state['checked']!=enabled:
+        b.point(state['x'],state['y']);b.wait(lambda:(read() or {}).get('checked')==enabled,timeout=5)
+    done=read()['done'];b.point(done['x'],done['y'])
+    b.wait(lambda:not read(),timeout=8)
+    return enabled
+
+
+
+def x_schedule_label(iso):
+    dt=datetime.datetime.fromisoformat(iso)
+    if dt.utcoffset()!=datetime.timedelta(hours=8) or dt.second or dt.microsecond:
+        raise UIError('X scheduled plan must include UTC+08:00 and minute precision')
+    wd=('Mon','Tue','Wed','Thu','Fri','Sat','Sun')[dt.weekday()]
+    mo=('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec')[dt.month-1]
+    return f"Will send on {wd}, {mo} {dt.day}, {dt.year} at {dt.hour%12 or 12}:{dt.minute:02d} {'AM' if dt.hour<12 else 'PM'}"
+
+
+def x_set_schedule(b, plan, journal):
+    # This touches only the native UI; no publication occurs here. Never accept
+    # a default date or apply the China-time form to a different timezone.
+    # x_prepare already verified the source fingerprint before entering this helper.
+    expected=x_schedule_label(plan['schedule_iso']);dt=datetime.datetime.fromisoformat(plan['schedule_iso'])
+    b.focus();b.tap(selector='button[aria-label="Schedule post"]')
+    b.wait(lambda:b.js("document.body.innerText.includes('China Standard Time')&&document.querySelectorAll('select[aria-labelledby]').length>=5"),timeout=12)
+    for label,val in [('Month',dt.month),('Year',dt.year),('Day',dt.day),('Hour',dt.hour),('Minute',dt.minute)]:
+        cfg=json.dumps({'label':label,'value':str(val)})
+        b.js("(()=>{const c="+cfg+",a=[...document.querySelectorAll('select[aria-labelledby]')].filter(e=>e.getClientRects().length&&document.getElementById(e.getAttribute('aria-labelledby'))?.textContent===c.label);if(a.length!==1||![...a[0].options].some(o=>o.value===c.value))throw Error('Schedule field absent/ambiguous');a[0].value=c.value;a[0].dispatchEvent(new Event('change',{bubbles:true}));return a[0].value})()")
+    b.wait(lambda:b.js("document.body.innerText.includes("+json.dumps(expected)+")"),timeout=8)
+    b.tap(text='Confirm')
+    b.wait(lambda:expected in x_inspect(b).get('schedule_labels',[]),timeout=10)
+    return {'status':'schedule_set_not_submitted','native_schedule':expected,'timezone':'China Standard Time'}
+
+
+def x_recover_selected_file(b, selector, video):
+    # Only replay the standard input/change notification once when the actual
+    # input still owns this exact selected file and no native preview exists.
+    if x_inspect(b)['video']:return 'preview_present'
+    name=Path(video).name;cfg=json.dumps({'selector':selector,'name':name})
+    return b.js("(()=>{const c="+cfg+",a=[...document.querySelectorAll(c.selector)];if(a.length!==1)throw Error('Upload input absent/ambiguous');const e=a[0];if(e.files.length!==1||e.files[0].name!==c.name)return 'selection_consumed_or_absent';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));return 'selected_file_notified_once'})()")
 
 
 def x_prepare(b, plan, journal):
     video = source(plan)
+    b.focus()  # Actual background-tab event delivery; measure after enabling.
     b.wait(lambda: x_inspect(b).get('fileInput'), timeout=20)
     current = x_inspect(b)
     if current['video'] or (current.get('text') or '').strip():
         raise UIError('Composer is not empty: inspect existing object instead')
-    mutation(journal, plan, 'upload', lambda: b.send('upload', {
-        'selector': '[role=dialog] input[data-testid=fileInput]', 'files': [video]}))
-    b.js("document.querySelector('[role=dialog] [role=textbox]').focus()")
+    if plan.get('ai_disclosure', True):x_native_ai(b)
+    b.js("(document.querySelector('[role=dialog] [data-testid=tweetTextarea_0]')||document.querySelector('[data-testid=tweetTextarea_0]')).focus()")
     b.insert(plan['text'])
-    return {'status': 'upload_selected', 'next': 'wait Ready, set and verify native AI disclosure; x-submit'}
+    if plan.get('schedule_iso'):x_set_schedule(b,plan,journal)
+    selector=('[role=dialog] ' if current['dialog'] else '')+'input[data-testid=fileInput]'
+    def select_and_notify():
+        result=b.send('upload',{'selector':selector.strip(),'files':[video]})
+        # Short bounded native preview observation, not another upload.
+        try:b.wait(lambda:x_inspect(b)['video'],timeout=3)
+        except UIError:x_recover_selected_file(b,selector.strip(),video)
+        return result
+    mutation(journal,plan,'upload',select_and_notify)
+    return {'status': 'upload_selected', 'next': 'wait Ready; x-submit rechecks native AI, text, resolution and schedule'}
 
 
 def x_submit(b, plan, journal):
     source(plan)
     if not plan.get('confirmed_this_video') or plan.get('authorized_sha256') != plan['video_sha256']:
         raise UIError('Explicit authorization bound to this video fingerprint required')
-    view = x_inspect(b)
-    if ' '.join(view['text'].split()) != ' '.join(plan['text'].split()):
-        raise UIError('Current composer copy differs')
-    if not view['video'] or not any(Path(plan['video']).name in s and 'Ready' in s for s in view['status']):
-        raise UIError('Current video is not Ready')
-    if plan.get('ai_disclosure', True) and 'Made with AI' not in view['body']:
-        raise UIError('Set native AI disclosure before submission')
-    return mutation(journal, plan, 'submission', lambda: b.send('click', {
-        'selector': '[role=dialog] [data-testid=tweetButton]'}))
+    x_validate_ready(x_inspect(b),plan)
+    if plan.get('ai_disclosure', True):x_native_ai(b)
+    x_dismiss_suggestions(b)
+    view=x_inspect(b);x_validate_ready(view,plan)
+    selector='[data-testid='+view['button']+']'
+    b.focus();target=b.target(selector=selector)
+    if target['disabled']:raise UIError('Submit disabled')
+    return mutation(journal, plan, 'submission', lambda: b.point(target['x'],target['y']))
 
 
 def x_confirm(b, plan, journal):
+    if plan.get('schedule_iso'):raise UIError('Scheduled plan requires native Scheduled list readback, not public post confirmation')
     rows = b.js("""(()=>JSON.stringify([...document.querySelectorAll('article')].map(e=>({
     text:(()=>{const node=e.querySelector('[data-testid=tweetText]')?.cloneNode(true);if(!node)return null;node.querySelectorAll('img[alt]').forEach(i=>i.replaceWith(i.alt));node.querySelectorAll('br').forEach(i=>i.replaceWith('\\n'));return node.textContent})(),
     links:[...e.querySelectorAll('a[href*="/status/"]')].map(a=>a.href),
@@ -102,6 +195,58 @@ def x_confirm(b, plan, journal):
     state.update(plan_sha256=fingerprint(plan), published=True, url=urls[0], native_id=urls[0].split('/')[-1])
     save(journal, state)
     return {'status': 'published', 'url': urls[0]}
+
+
+
+def x_match_scheduled_list(text, plan):
+    expected=x_schedule_label(plan['schedule_iso']);identity=plan.get('scheduled_identity')
+    if not identity or not plan.get('duration_seconds'):raise UIError('Scheduled readback requires explicit visible identity and duration')
+    blocks=[];current=[]
+    for line in text.splitlines():
+        if line.startswith('Will send on '):
+            if current:blocks.append(current)
+            current=[line.strip()]
+        elif current:current.append(line.strip())
+    if current:blocks.append(current)
+    secs=int(plan['duration_seconds']);duration=f'{secs//60}:{secs%60:02d}'
+    matches=[row for row in blocks if row[0]==expected and any(identity==line.strip() for line in row[1:]) and duration in row[1:]]
+    if len(matches)!=1:raise UIError('Unique scheduled row, identity and video duration not found; never resubmit')
+    return '\n'.join(matches[0])
+
+
+def x_confirm_scheduled(b, plan, journal):
+    state=read_state(journal,plan)
+    if not state.get('submission_attempted'):raise UIError('No recorded submission attempt')
+    b.focus()
+    # Open the already-authorized user's native read-only schedule list.
+    # No new draft, save or publication occurs.
+    body=b.js("document.body.innerText")
+    if 'Unsent posts' not in body or 'Scheduled' not in body:
+        b.tap(selector='button[aria-label="Schedule post"]')
+        b.wait(lambda:'Scheduled posts' in b.js('document.body.innerText'),timeout=10)
+        b.tap(text='Scheduled posts')
+    def ready():
+        return b.js("(()=>{let a=[...document.querySelectorAll('[role=dialog]')].filter(e=>e.getClientRects().length&&e.innerText.includes('Unsent posts')&&e.innerText.includes('Scheduled'));a=a.filter(e=>!a.some(o=>o!==e&&e.contains(o)));return a.length===1?a[0].innerText:null})()")
+    text=b.wait(ready,timeout=12);row=x_match_scheduled_list(text,plan)
+    state.update(plan_sha256=fingerprint(plan),status='scheduled_verified',scheduled_verified=True,native_scheduled_row=row,published=False)
+    save(journal,state)
+    return {'status':'scheduled_verified','native_scheduled_row':row,'published':False}
+
+
+def validate_qzone_video_say(rows,plan):
+    """Only a real owned feed row with a native video marker proves a say.
+
+    Album IDs, unnamed optimistic rows, text-only rows and foreign accounts
+    are not publication receipts. Unknown result is a read-only stop.
+    """
+    def norm(v):return ' '.join((v or '').split())
+    expected=norm(plan['text']);owner=str(plan.get('account_id') or '').strip()
+    def native_id(value):
+        return isinstance(value, (str, int)) and not isinstance(value, bool) and str(value).strip().lower() not in {'', 'undefined', 'null', 'none', '0', 'nan'}
+    if not expected or not native_id(owner):raise UIError('Qzone say needs approved text and owner')
+    candidates=[row for row in rows if str(row.get('owner',''))==owner and norm(row.get('text'))==expected and native_id(row.get('tid')) and row.get('video_marker') is True]
+    if len(candidates)!=1:raise UIError('No unique native video say ID: do not substitute album, retry upload or claim publication')
+    return {'status':'published_video_say_verified','native_id':candidates[0]['tid'],'account_id':owner}
 
 
 def shadow_upload(b, plan, journal):
@@ -197,7 +342,7 @@ def channels_order(b, plan, journal):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('action', choices=['x-inspect', 'x-prepare', 'x-submit', 'x-confirm', 'channels-upload', 'channels-order', 'article-check', 'wechat-confirm'])
+    p.add_argument('action', choices=['x-inspect', 'x-prepare', 'x-submit', 'x-confirm', 'x-confirm-scheduled', 'channels-upload', 'channels-order', 'article-check', 'wechat-confirm'])
     p.add_argument('--plan', required=True)
     p.add_argument('--journal', required=True)
     args = p.parse_args()
@@ -207,7 +352,7 @@ def main():
     b.send('attach_tab', {'tabId': plan['tab_id']})
     b.focus()
     try:
-        fn = {'x-prepare': x_prepare, 'x-submit': x_submit, 'x-confirm': x_confirm, 'channels-upload': shadow_upload, 'channels-order': channels_order, 'wechat-confirm': wechat_confirm}
+        fn = {'x-prepare': x_prepare, 'x-submit': x_submit, 'x-confirm': x_confirm, 'x-confirm-scheduled': x_confirm_scheduled, 'channels-upload': shadow_upload, 'channels-order': channels_order, 'wechat-confirm': wechat_confirm}
         result = fn[args.action](b, plan, args.journal) if args.action in fn else x_inspect(b) if args.action == 'x-inspect' else article_check(b, plan)
         print(json.dumps(result, ensure_ascii=False))
     finally:

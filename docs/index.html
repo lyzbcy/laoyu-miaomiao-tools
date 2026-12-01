@@ -645,28 +645,29 @@
   </article>
   <!-- SKILL 11: video-publish-assistant -->
   <article class="skill skill-detail" id="video-publish-assistant" data-name="lyzbcy-video-publish-assistant" data-grad="linear-gradient(135deg,#102d24 0%,#285d48 58%,#b2d65e 100%)">
-    <div class="skill-head"><span class="emoji">🎬</span><h3>lyzbcy-video-publish-assistant</h3><span class="ver">多平台视频投稿 · v1.3.13</span></div>
+    <div class="skill-head"><span class="emoji">🎬</span><h3>lyzbcy-video-publish-assistant</h3><span class="ver">多平台视频投稿 · v1.3.14</span></div>
     <p class="skill-tag">把成片、封面和文案填进抖音、B站、小红书和YouTube，保存草稿并重开核验；获得本次明确授权后可继续发布。</p>
     <div class="field"><div class="label">它能做什么</div><p>使用已登录的浏览器上传成片，设置多比例封面、标题、正文、分区、话题和AI声明。可恢复CLI用红黄绿状态控制继续、等待和异常处理，避免重复上传与不明结果下重复提交；支持封面裁切验收、草稿重开、B站普通与活动标签分流，以及YouTube私享、Shorts封面和版权检查。新增Edge/Kimi WebBridge只读入口预检、本地桥接独立绕过失效代理、同名话题ID消歧、YouTube重开就绪等待及上传对话框限定；小红书提交回执与后台已发布状态分开核验。保留用户手动修改，每日后台静默更新。</p></div>
-    <div class="field"><div class="label">适合 / 边界</div><p>默认准备草稿，正式发布需绑定本次授权与稿件内容。当前脚本适配上述四平台；113项源码回归及45项随包回归通过，本次实桥检查只读、不重复真实投稿，不冒充新增四平台端到端验收。X、快手、视频号、公众号、知乎、掘金仅有扩展策略，尚未提供一键适配；视频号逐片确认，公众号群发单独授权。需要已有浏览器连接工具，不导出Cookie或绕过验证码。</p></div>
+    <div class="field"><div class="label">适合 / 边界</div><p>默认准备草稿，正式发布需绑定本次授权与稿件内容。当前脚本适配上述四平台；本版离线回归96项通过；X扩展新增原生定时、画质与列表核验，整链仍需新授权稿实桥验收，其他扩展也不承诺一键适配；视频号逐片确认，公众号群发单独授权。需要已有浏览器连接工具，不导出Cookie或绕过验证码。</p></div>
     <div class="field"><div class="label">怎么用</div><div class="prompt-box">把这个最终视频和三种比例的封面上传到Edge里的抖音、B站、小红书和YouTube，帮我填好文案和话题，保存草稿，最后由我确认发布。</div></div>
     <div class="field"><div class="label">怎么安装</div><p>下载ZIP，解压后将整个 <code>lyzbcy-video-publish-assistant/</code> 文件夹放到Agent的skills目录。发布脚本使用Python标准库、curl和已有Kimi浏览器扩展；有FFprobe时补充媒体信息，不下载模型或新浏览器。</p></div>
     <div class="field"><div class="label">统一收尾与贡献</div><p>可独立投稿或接续制作skill，共用项目记录并在发布后合并回报一次。新平台适配、碰壁修复与稳定脚本可经用户同意贡献PR；旧文件清理先实测、询问并保留恢复资料。</p></div>
-    <div class="dl-row"><a class="btn btn-zip" id="dl-video-publish-assistant" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.63.0/lyzbcy-video-publish-assistant.zip">📦 下载 lyzbcy-video-publish-assistant.zip</a><a class="btn btn-src" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/tree/main/skills/lyzbcy-video-publish-assistant">查看源码</a></div>
-  <div class="field"><div class="label">本次更新</div><p>逐平台核验原创与AI声明、实际封面和合集关联；同集公众号引用已发表视频号，群发授权逐篇绑定；音乐版权与声明分别记录，保存重开后再报告完成。</p></div>
+    <div class="dl-row"><a class="btn btn-zip" id="dl-video-publish-assistant" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.64.0/lyzbcy-video-publish-assistant.zip">📦 下载 lyzbcy-video-publish-assistant.zip</a><a class="btn btn-src" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/tree/main/skills/lyzbcy-video-publish-assistant">查看源码</a></div>
+  <div class="field"><div class="label">本次更新</div><p>原生控件回读优先、4K源指纹与实际媒体就绪分开、X定时逐条回执、防重及大视频分块指纹，减少正常流程截图；定时与公开分开记录。</p></div>
   </article>
 
-  <!-- SKILL 12: software-video-production -->
-  <article class="skill skill-detail" id="software-video-production" data-name="software-video-production" data-grad="linear-gradient(135deg,#17294a 0%,#435ca2 55%,#e5b96f 100%)">
-    <div class="skill-head"><span class="emoji">🎞️</span><h3>software-video-production</h3><span class="ver">软件宣传视频制作 · v0.14.25</span></div>
-    <p class="skill-tag">从真实操作到生活情境短片：让画面、声音与文字共同讲清变化，再分别验收成片和封面。</p>
+  <!-- SKILL 12: lyzbcy-laoyu-video-production -->
+  <span id="software-video-production" aria-hidden="true"></span>
+  <article class="skill skill-detail" id="lyzbcy-laoyu-video-production" data-name="lyzbcy-laoyu-video-production" data-grad="linear-gradient(135deg,#17294a 0%,#435ca2 55%,#e5b96f 100%)">
+    <div class="skill-head"><span class="emoji">🎞️</span><h3>捞鱼风格视频制作</h3><span class="ver">捞鱼风格视频制作 · v0.14.26</span></div>
+    <p class="skill-tag">生活 Vlog、真人口播、知识讲解、教学与产品演示：让画面、声音和文字共同讲清内容，以捞鱼风格完成成片与封面。</p>
     <div class="field"><div class="label">它能做什么</div><p>组织素材事实、隐私遮罩、参考拆解、代表段落、RPG心声、连续配乐、文字与人物动作，检查手机阅读和封面裁切；附媒体探测、完整解码与响度检查脚本。制作时主动从六种高级镜头选型：空间推进、层叠、环绕画廊、蒙版字效、同向甩镜与焦点显形；按内容、截图和运动偏好选择，并进入原渲染链。</p></div>
-    <div class="field"><div class="label">适合 / 边界</div><p>适合软件演示和生活情境宣传视频的制作、改版与交付。不包含私人项目、人物原图、第三方参考视频、模型或渲染依赖；工具与素材按当前环境核实。技术检查不代替完整试听或用户评价，平台投稿由独立技能处理。</p></div>
+    <div class="field"><div class="label">适合 / 边界</div><p>适合生活 Vlog、真人口播、知识讲解、教学和产品/软件演示的制作、改版与交付。不包含私人项目、人物原图、第三方参考视频、模型或渲染依赖；工具与素材按当前环境核实。技术检查不代替完整试听或用户评价，平台投稿由独立技能处理。</p></div>
     <div class="field"><div class="label">怎么用</div><div class="prompt-box">用这个skill把我的软件录屏做成一条生活情境宣传短片，先做代表段落。歌曲保持连续，解释尽量交给动作和短心声；成片与封面分别检查。</div></div>
-    <div class="field"><div class="label">怎么安装</div><p>解压整个 <code>software-video-production/</code> 到Agent skills目录。媒体检查需要本机Python及FFmpeg/ffprobe；每天首次使用后台检查新版，失败沿用旧版，不打断制作。</p></div>
+    <div class="field"><div class="label">怎么安装</div><p>解压整个 <code>lyzbcy-laoyu-video-production/</code> 到Agent skills目录。媒体检查需要本机Python及FFmpeg/ffprobe；每天首次使用后台检查新版，失败沿用旧版，不打断制作。</p></div>
     <div class="field"><div class="label">内置高级镜头案例</div><p>案例蒸馏、适用条件、选型规则和实现均包含在 skill 下载包中。下次制作时按内容与素材主动选用，不需要另开案例网站。</p></div>
     <div class="field"><div class="label">交付小结与贡献</div><p>制作接发布时由最后阶段合并小结、逐平台结果与待办；旧版本占用大时给清理清单并询问，有价值经验先脱敏再邀约PR，合入后按意愿署名或匿名。</p></div>
-    <div class="dl-row"><a class="btn btn-zip" id="dl-software-video-production" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.62.0/software-video-production.zip">📦 下载 software-video-production.zip</a><a class="btn btn-src" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/tree/main/skills/software-video-production">查看源码</a></div>
+    <div class="dl-row"><a class="btn btn-zip" id="dl-lyzbcy-laoyu-video-production" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.64.0/lyzbcy-laoyu-video-production.zip">📦 下载 lyzbcy-laoyu-video-production.zip</a><a class="btn btn-src" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/tree/main/skills/lyzbcy-laoyu-video-production">查看源码</a></div>
   <div class="field"><div class="label">本次更新</div><p>新增原片声音检查、具体BGM画面试听与动态避让；首版完整双语字幕和显示词表；等待压缩、鼠标关键镜头、配音服务探活及缓存保留；清理结果区分回收站和物理空间。</p></div>
   </article>
   <!-- 捞鱼风格PPT -->
@@ -687,7 +688,7 @@
   <div class="ai-block">
     <h3>这整页可以直接发给 AI</h3>
     <p>本页是<b>语义化、对 AI 友好</b>的介绍页。你可以直接把这一整页（或它的链接）发给你的 AI 助手，AI 就能读懂：</p>
-    <p>· 这里收录了 <code id="skillCount">16 个 skill</code>，分别是 <code>lyzbcy-study-map</code>（理解地图）、<code>lyzbcy-最后的1%</code>（极限执行）、<code>lyzbcy-视频生成提示词润色</code>（分镜润色）、<code>lyzbcy-wechat-autopublish</code>（公众号全自动运营）、<code>lyzbcy-glm53-zcode-eval</code>（GLM-5.3 ZCode 隔离评测）、<code>lyzbcy-xhs-agent</code>（小红书 Agent 浏览器操作）和 <code>lyzbcy-laotian-cosleader</code>（老田式验收）、<code>lyzbcy-tudou-mentor</code>（土豆式 mentor 陪伴）、<code>lyzbcy-qinchuan-scriptwriter</code>（勤川剧本法编剧）和 <code>lyzbcy-qq-napcat-messenger</code>（本机 QQ 自动收发），以及 <code>lyzbcy-video-publish-assistant</code>（多平台视频投稿准备）与 <code>software-video-production</code>（软件宣传视频制作），以及 <code>lyzbcy-shared-regression</code>（PRD 对照与共享回归），以及 <code>lyzbcy-fitness-tracker</code>（健身记录与训练小报）及 <code>lyzbcy-customer-insight-review</code>（青棠 · 客户洞察评审）及 <code>lyzbcy-laoyu-ppt</code>（捞鱼风格PPT）。<br>
+    <p>· 这里收录了 <code id="skillCount">16 个 skill</code>，分别是 <code>lyzbcy-study-map</code>（理解地图）、<code>lyzbcy-最后的1%</code>（极限执行）、<code>lyzbcy-视频生成提示词润色</code>（分镜润色）、<code>lyzbcy-wechat-autopublish</code>（公众号全自动运营）、<code>lyzbcy-glm53-zcode-eval</code>（GLM-5.3 ZCode 隔离评测）、<code>lyzbcy-xhs-agent</code>（小红书 Agent 浏览器操作）和 <code>lyzbcy-laotian-cosleader</code>（老田式验收）、<code>lyzbcy-tudou-mentor</code>（土豆式 mentor 陪伴）、<code>lyzbcy-qinchuan-scriptwriter</code>（勤川剧本法编剧）和 <code>lyzbcy-qq-napcat-messenger</code>（本机 QQ 自动收发），以及 <code>lyzbcy-video-publish-assistant</code>（多平台视频投稿准备）与 <code>lyzbcy-laoyu-video-production</code>（捞鱼风格视频制作），以及 <code>lyzbcy-shared-regression</code>（PRD 对照与共享回归），以及 <code>lyzbcy-fitness-tracker</code>（健身记录与训练小报）及 <code>lyzbcy-customer-insight-review</code>（青棠 · 客户洞察评审）及 <code>lyzbcy-laoyu-ppt</code>（捞鱼风格PPT）。<br>
        · 每个 skill 的用途、适用场景、用法、安装方式、下载直链都在各 skill 的详情里写清楚了（页面上点卡片即可查看，页面源码同样包含全部信息）。<br>
        · 每个 skill 都有<b>直达链接</b>：在本页 URL 后加 <code>#工具名</code>（如 <code>#lyzbcy-视频生成提示词润色</code>）或 <code>#英文id</code>（如 <code>#video-prompt-polish</code>），打开即自动弹出该工具的详情；详情弹窗里的「🔗 复制直达链接」按钮可直接复制。<br>
        · 其中人格蒸馏类 skill（「老田式验收」「土豆式 mentor」「青棠」）统一归类为<b>「拘灵遣将」</b>——用通用指导规则与重构示例提供角色风格，卡带紫色徽标。<br>
@@ -696,8 +697,8 @@
     <p style="color:var(--muted);font-size:.92rem">下载链接是 GitHub Releases 直链：</p>
     <ul style="color:var(--muted);font-size:.9rem;margin:6px 0 0">
       <li>lyzbcy-laoyu-ppt：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.61.0/lyzbcy-laoyu-ppt.zip</code></li>
-      <li>software-video-production：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.62.0/software-video-production.zip</code></li>
-      <li>lyzbcy-video-publish-assistant：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.63.0/lyzbcy-video-publish-assistant.zip</code></li>
+      <li>lyzbcy-laoyu-video-production：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.64.0/lyzbcy-laoyu-video-production.zip</code></li>
+      <li>lyzbcy-video-publish-assistant：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.64.0/lyzbcy-video-publish-assistant.zip</code></li>
       <li>lyzbcy-study-map：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.0.0/lyzbcy-study-map.zip</code></li>
       <li>lyzbcy-最后的1%：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.1.0/lyzbcy-last-1-percent.zip</code></li>
       <li>lyzbcy-视频生成提示词润色：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.43.0/lyzbcy-video-prompt-polish.zip</code></li>
@@ -751,9 +752,10 @@
 // —— 强制刷新组件配置（发布时与 docs/version.json 同步修改）——
 window.__FR__ = {
   id: 'laoyu-miaomiao-tools',
-  version: '2026.11.25-4',
+  version: '2026.12.01-1',
   registry: 'version.json',
   changelog: [
+    "2026-12-01 捞鱼风格视频制作 v0.14.26 与视频发布助手 v1.3.14：制作扩展命名、原生4K交付；发布结构化控件、原生定时和防重门禁，下载包v1.64.0。",
     "2026-11-25 发布技能 v1.3.13：本机维护线首次公开，入口精简，新增视频号、公众号等扩展平台的现场步骤与运行手册，AI 生成声明默认如实设置并写明各平台发布后能否补；下载包v1.63.0",
     "2026-11-25 制作skill v0.14.25：本机线与公开线合并为一条（精简入口、按任务读取），并入创作台接口文档与玻璃动效参考，打包脚本支持按更新清单出包；下载包v1.62.0",
     "2026-11-25 新收录捞鱼风格PPT v1.0.0：品牌玻璃视觉、真实案例、原生点击动画、手机大字高亮讲稿与流程一图流，附 PPTX 结构核验；下载包 v1.61.0",
@@ -873,8 +875,8 @@ const RELEASES = {
   "lyzbcy-laoyu-ppt": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.61.0/lyzbcy-laoyu-ppt.zip",
   "fitness-tracker": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.59.0/lyzbcy-fitness-tracker.zip",
   "shared-regression": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.32.0/lyzbcy-shared-regression.zip",
-  "software-video-production": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.62.0/software-video-production.zip",
-  "video-publish-assistant": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.63.0/lyzbcy-video-publish-assistant.zip",
+  "lyzbcy-laoyu-video-production": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.64.0/lyzbcy-laoyu-video-production.zip",
+  "video-publish-assistant": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.64.0/lyzbcy-video-publish-assistant.zip",
   "study-map": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.0.0/lyzbcy-study-map.zip",
   "last-1-percent": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.1.0/lyzbcy-last-1-percent.zip",
   "video-prompt-polish": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.43.0/lyzbcy-video-prompt-polish.zip",
@@ -979,19 +981,19 @@ function copyForAI(){
    - v1.1.0：Node运行包、doctor、目标账号核验、45秒启动截止、本机配置保留与每日后台更新。
    - 下载：${RELEASES['qq-napcat-messenger']}
 
-11) lyzbcy-video-publish-assistant（多平台视频投稿 · v1.3.13）
+11) lyzbcy-video-publish-assistant（多平台视频投稿 · v1.3.14）
    - 用途：以红黄绿状态恢复抖音、B站、小红书和YouTube投稿，核验封面与草稿、避免重复上传和提交；本次明确授权可绑定稿件继续发布，保留人工修改。
    - 边界：113项源码回归和45项随包回归通过；实桥预检只读，不冒充新增四平台端到端验收。X、快手、视频号、公众号、知乎、掘金仅有扩展策略；视频号逐片确认，公众号群发单独授权。不导出Cookie或绕过验证码。
    - 用法：把最终视频上传到抖音、B站、小红书和YouTube，填好内容，保存草稿，最后我来发布。
    - 安装：解压整个skill目录到Agent skills目录；浏览器工具由环境提供，本地预检用Python标准库。
    - 下载：${RELEASES['video-publish-assistant']}
 
-12) software-video-production（软件宣传视频制作 · v0.14.25；精简入口与按任务读取、高级镜头选型、创作台接口、玻璃动效与代码式剪辑参考、AI生成声明规则、交付运行小结与可选经验PR）
-   - 用途：真实软件操作与生活情境视频制作，包含声音、文字、人物动作、隐私、封面和分层验收。
+12) lyzbcy-laoyu-video-production（捞鱼风格视频制作 · v0.14.26；精简入口与按任务读取、高级镜头选型、创作台接口、玻璃动效与代码式剪辑参考、AI生成声明规则、交付运行小结与可选经验PR）
+   - 用途：生活Vlog、真人口播、知识讲解、教学与产品/软件演示，包含声音、文字、人物动作、隐私、封面和分层验收。
    - 边界：不含私人素材、第三方视频、模型和渲染依赖；检查范围与用户评价分别记录。
    - 用法：用我的录屏先做代表段落，少解释，成片与封面分开验收。
    - 安装：解压到Agent skills目录，媒体检查使用本机Python与FFmpeg；每日首次使用后台静默更新，失败继续旧版。
-   - 下载：${RELEASES['software-video-production']}
+   - 下载：${RELEASES['lyzbcy-laoyu-video-production']}
 
 13) lyzbcy-shared-regression（PRD 对照与共享回归 · v0.1.2）
    - 用途：本机对照台模板、冻结批次、人工/AI/自动结果留痕与接管。

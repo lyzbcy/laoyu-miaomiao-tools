@@ -1,4 +1,4 @@
-"""Entry without a frontmatter file list: packaging falls back to the update manifest (software-video-production)."""
+"""Entry without a frontmatter file list: packaging falls back to the update manifest (lyzbcy-laoyu-video-production)."""
 import json
 from pathlib import Path
 import subprocess
@@ -6,7 +6,7 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / 'skills' / 'software-video-production'
+SKILL = ROOT / 'skills' / 'lyzbcy-laoyu-video-production'
 
 
 class VideoPackagingTest(unittest.TestCase):
@@ -16,7 +16,7 @@ class VideoPackagingTest(unittest.TestCase):
         manifest = json.loads((SKILL / 'update.json').read_text(encoding='utf-8'))
         self.assertIn('SKILL.md', manifest['sha256'])
         result = subprocess.run(
-            [sys.executable, '-X', 'utf8', str(ROOT / 'scripts' / 'package_skill.py'), 'software-video-production', '--check'],
+            [sys.executable, '-X', 'utf8', str(ROOT / 'scripts' / 'package_skill.py'), 'lyzbcy-laoyu-video-production', '--check'],
             capture_output=True, text=True, encoding='utf-8')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('update.json', result.stdout)

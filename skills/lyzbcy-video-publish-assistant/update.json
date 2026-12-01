@@ -1,17 +1,17 @@
 {
   "name": "lyzbcy-video-publish-assistant",
-  "version": "1.3.13",
+  "version": "1.3.14",
   "sha256": {
-    "CHANGELOG.md": "2b6f794c1bde0f02a58a06f5fa1203508b60dbf5ba54ee480f0a38372e5adcc0",
+    "CHANGELOG.md": "6fc9434116e64c37d79c57d3a03c7a83bfb840c5bb1dfd40a48ee5e47c7d60d6",
     "CONTRIBUTORS.md": "06de7568fa8aa5263f3ea1c56d9ff133cdfbfe8c71274cf851228573df0b7630",
-    "SKILL.md": "b260b05cf8102773bffc2eaaab321775308f1fabda3e51471d05ad07b8ef89f7",
+    "SKILL.md": "e1e04e6aab8b44edb11ad3d9bf8d8924c772bcab9df697f1042f0efe0ed84300",
     "references/automation.md": "a1f0100d67a176779622b6ecbc244195b25f433dcfdc906db8fb18ff6db0792d",
     "references/closeout.md": "b66c11a89a4941d8c4522cb90e7c62958022c7487c28de0acf358d2f2db39ba5",
     "references/expansion.md": "a652d4ffa424638f374d89e8b717b93cc48e738941ee5f9029786cdfc7a93f1d",
-    "references/extension-scripts.md": "5449c6fa05d531342c3a79712e1a3efd82d4b6b2459175f5f8fd6564fba63820",
+    "references/extension-scripts.md": "f8a232908718129febc8a1b1e47bdc53a0a3e398222d61d337e328162e862bd0",
     "references/game-release-log.md": "f6d979938116d3eecb5915bea7a73607418df6c5d454dd15b84460b061b12c2c",
-    "references/matrix.md": "bc41075426ad1013d542ec3efc13bd716bf1dfdea75500e236440f5ac003b4d0",
-    "references/multiplatform-runbook.md": "ffbabd9664f6f1c991c9c0f93083bbb1a88c6b133d12c7e44e220117b923b8be",
+    "references/matrix.md": "a2c0c0e9bcdd8604055e650288dd2366785c02cc5b48c1c628e8b29f39514cd9",
+    "references/multiplatform-runbook.md": "18eb065a106abf5437bd5eb9242b464969e184f89eb9b22082ff80afdba50319",
     "references/platforms.md": "97e7101c7453ac6857f05ed246108b4fee7718250724e775eeea7307bfc32c28",
     "references/receipt-recovery.md": "9c9b59db8b8d8229f797c235490ed6cabdf28ae40904a966aa8e6ec21e13b2d2",
     "references/regression.md": "c775323aa5007ed9c4fb1d12a18a14412728411daed886e9eee1e7c8237c8c68",
@@ -20,7 +20,7 @@
     "scripts/bridge_check.py": "5a52c90a0c3177e7dae4e83993ad235a6405563643a04643137642d75181e92d",
     "scripts/browser.py": "10a31a9174a2c8f0d5d48d8c5979461e6e9440f111a9c7c9d8626a1b1b5965d0",
     "scripts/closeout.py": "4dd744a3348df1281560a47bbe5a5715b3d7b0150ccf17e272563a4200b94491",
-    "scripts/extension_steps.py": "4f175a988a4d96d0c17d1218f9a90917d465863057ec81f74fbdd407623f6d81",
+    "scripts/extension_steps.py": "02dc48eb9786611d9e841331b6c6542a58c3a70ca43bd7288e33c33814a32886",
     "scripts/gates.py": "1c4fc1d58272d984f34757e0ff222f4d3d60dcdf67b003cc914402fceda47435",
     "scripts/matrix_resume.py": "c1efed16134c00eafe445016c32c9ede33581c023134a2a756737e74a6de90ca",
     "scripts/prepare_upload.py": "c2933a3b305a91e851e378e00f390ab3ce2271cc6234fa1b6079576dde6bcb6c",
@@ -38,6 +38,7 @@
     "tests/test_regression.py": "c98f04e52349370cc718eea004d29fe7c55203e9ea081a1bfd8853139c81f1ac",
     "tests/test_wechat_confirmation.py": "c8f7b494c03bacef2fe234422e71a0a7635561b9252a63230a1f35219f3b6fdc",
     "tests/test_x_readback.py": "7af488834457a20ae6baf6337cd4725fa6c1581232e241772e4f2ae7e9458d9f",
-    "tests/test_youtube_recovery.py": "583567c08bd4db790e03f4568ee407402039f89af4d9bbb06bbc2ca9b4a88144"
+    "tests/test_youtube_recovery.py": "583567c08bd4db790e03f4568ee407402039f89af4d9bbb06bbc2ca9b4a88144",
+    "tests/test_native_schedule_gate.py": "7bf3f827b0caa3de742b01cb0f4777c802c1573703fa45c524275f2d403bddef"
   }
 }

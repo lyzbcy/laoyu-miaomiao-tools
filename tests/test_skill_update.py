@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-SCRIPT = Path(__file__).resolve().parents[1] / 'skills/software-video-production/scripts/update_skill.py'
+SCRIPT = Path(__file__).resolve().parents[1] / 'skills/lyzbcy-laoyu-video-production/scripts/update_skill.py'
 spec = importlib.util.spec_from_file_location('skill_update', SCRIPT)
 update = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(update)
@@ -16,7 +16,7 @@ class UpdateTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name) / 'software-video-production'
+        self.root = Path(self.temp.name) / 'lyzbcy-laoyu-video-production'
         self.root.mkdir()
         self.old = b'---\nmetadata:\n  version: 0.1.0\n---\nold'
         (self.root/'SKILL.md').write_bytes(self.old)

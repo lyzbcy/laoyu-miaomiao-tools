@@ -10,7 +10,7 @@ def module(name,path):
     result=importlib.util.module_from_spec(spec);spec.loader.exec_module(result);return result
 
 
-w=module('workflow_audit',ROOT/'skills/software-video-production/scripts/workflow_audit.py')
+w=module('workflow_audit',ROOT/'skills/lyzbcy-laoyu-video-production/scripts/workflow_audit.py')
 r=module('run_status',ROOT/'skills/lyzbcy-video-publish-assistant/scripts/run_status.py')
 
 
