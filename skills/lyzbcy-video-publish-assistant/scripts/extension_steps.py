@@ -121,7 +121,10 @@ def x_set_schedule(b, plan, journal):
     # a default date or apply the China-time form to a different timezone.
     # x_prepare already verified the source fingerprint before entering this helper.
     expected=x_schedule_label(plan['schedule_iso']);dt=datetime.datetime.fromisoformat(plan['schedule_iso'])
-    b.focus();b.tap(selector='button[aria-label="Schedule post"]')
+    b.focus()
+    if not b.js("document.querySelectorAll('select[aria-labelledby]').length>=5"):
+        selector=('[role=dialog] ' if x_inspect(b)['dialog'] else '')+'button[aria-label="Schedule post"]'
+        b.js("(()=>{const es=[...document.querySelectorAll("+json.dumps(selector)+")].filter(e=>e.getClientRects().length);if(es.length!==1)throw Error('schedule button');es[0].click();return true})()")
     b.wait(lambda:b.js("document.body.innerText.includes('China Standard Time')&&document.querySelectorAll('select[aria-labelledby]').length>=5"),timeout=12)
     for label,val in [('Month',dt.month),('Year',dt.year),('Day',dt.day),('Hour',dt.hour),('Minute',dt.minute)]:
         cfg=json.dumps({'label':label,'value':str(val)})
@@ -151,6 +154,9 @@ def x_prepare(b, plan, journal):
     b.js("(document.querySelector('[role=dialog] [data-testid=tweetTextarea_0]')||document.querySelector('[data-testid=tweetTextarea_0]')).focus()")
     b.insert(plan['text'])
     if plan.get('schedule_iso'):x_set_schedule(b,plan,journal)
+    current=x_inspect(b)
+    if current.get('text','').strip()!=plan['text'].strip():
+        raise UIError('Composer text changed after schedule selection; inspect before upload')
     selector=('[role=dialog] ' if current['dialog'] else '')+'input[data-testid=fileInput]'
     def select_and_notify():
         result=b.send('upload',{'selector':selector.strip(),'files':[video]})
@@ -166,11 +172,12 @@ def x_submit(b, plan, journal):
     source(plan)
     if not plan.get('confirmed_this_video') or plan.get('authorized_sha256') != plan['video_sha256']:
         raise UIError('Explicit authorization bound to this video fingerprint required')
-    x_validate_ready(x_inspect(b),plan)
-    if plan.get('ai_disclosure', True):x_native_ai(b)
+    view=x_inspect(b);x_validate_ready(view,plan)
+    if plan.get('ai_disclosure', True) and 'Made with AI' not in view['body']:x_native_ai(b)
     x_dismiss_suggestions(b)
     view=x_inspect(b);x_validate_ready(view,plan)
-    selector='[data-testid='+view['button']+']'
+    if plan.get('ai_disclosure', True) and 'Made with AI' not in view['body']:raise UIError('Native AI disclosure missing')
+    selector=('[role=dialog] ' if view['dialog'] else '')+'[data-testid='+view['button']+']'
     b.focus();target=b.target(selector=selector)
     if target['disabled']:raise UIError('Submit disabled')
     return mutation(journal, plan, 'submission', lambda: b.point(target['x'],target['y']))
@@ -222,9 +229,11 @@ def x_confirm_scheduled(b, plan, journal):
     # No new draft, save or publication occurs.
     body=b.js("document.body.innerText")
     if 'Unsent posts' not in body or 'Scheduled' not in body:
-        b.tap(selector='button[aria-label="Schedule post"]')
-        b.wait(lambda:'Scheduled posts' in b.js('document.body.innerText'),timeout=10)
-        b.tap(text='Scheduled posts')
+        if 'Scheduled posts' not in body:
+            selector=('[role=dialog] ' if x_inspect(b)['dialog'] else '')+'button[aria-label="Schedule post"]'
+            b.js("(()=>{const es=[...document.querySelectorAll("+json.dumps(selector)+")].filter(e=>e.getClientRects().length);if(es.length!==1)throw Error('schedule button');es[0].click();return true})()")
+        b.wait(lambda:'Scheduled posts' in b.js('document.body.innerText'),timeout=12)
+        b.js("(()=>{const es=[...document.querySelectorAll('button')].filter(e=>e.getClientRects().length&&e.innerText.trim()==='Scheduled posts');if(es.length!==1)throw Error('scheduled list button');es[0].click();return true})()")
     def ready():
         return b.js("(()=>{let a=[...document.querySelectorAll('[role=dialog]')].filter(e=>e.getClientRects().length&&e.innerText.includes('Unsent posts')&&e.innerText.includes('Scheduled'));a=a.filter(e=>!a.some(o=>o!==e&&e.contains(o)));return a.length===1?a[0].innerText:null})()")
     text=b.wait(ready,timeout=12);row=x_match_scheduled_list(text,plan)

@@ -1,10 +1,10 @@
 {
   "name": "lyzbcy-video-publish-assistant",
-  "version": "1.3.14",
+  "version": "1.3.15",
   "sha256": {
-    "CHANGELOG.md": "6fc9434116e64c37d79c57d3a03c7a83bfb840c5bb1dfd40a48ee5e47c7d60d6",
+    "CHANGELOG.md": "df33b8e1d6c786b94c2622182a8c2945b8e1808b693095784b1256994dd463c7",
     "CONTRIBUTORS.md": "06de7568fa8aa5263f3ea1c56d9ff133cdfbfe8c71274cf851228573df0b7630",
-    "SKILL.md": "e1e04e6aab8b44edb11ad3d9bf8d8924c772bcab9df697f1042f0efe0ed84300",
+    "SKILL.md": "799f533edcc6a31147839e3f4cdaf4d507d6efee51edf927928d019ed35ca0f6",
     "references/automation.md": "a1f0100d67a176779622b6ecbc244195b25f433dcfdc906db8fb18ff6db0792d",
     "references/closeout.md": "b66c11a89a4941d8c4522cb90e7c62958022c7487c28de0acf358d2f2db39ba5",
     "references/expansion.md": "a652d4ffa424638f374d89e8b717b93cc48e738941ee5f9029786cdfc7a93f1d",
@@ -20,7 +20,7 @@
     "scripts/bridge_check.py": "5a52c90a0c3177e7dae4e83993ad235a6405563643a04643137642d75181e92d",
     "scripts/browser.py": "10a31a9174a2c8f0d5d48d8c5979461e6e9440f111a9c7c9d8626a1b1b5965d0",
     "scripts/closeout.py": "4dd744a3348df1281560a47bbe5a5715b3d7b0150ccf17e272563a4200b94491",
-    "scripts/extension_steps.py": "02dc48eb9786611d9e841331b6c6542a58c3a70ca43bd7288e33c33814a32886",
+    "scripts/extension_steps.py": "96e0947e3fb07d477a4ef12443f89e5d60fdf9a4a37c9834ed68726cfcb38d99",
     "scripts/gates.py": "1c4fc1d58272d984f34757e0ff222f4d3d60dcdf67b003cc914402fceda47435",
     "scripts/matrix_resume.py": "c1efed16134c00eafe445016c32c9ede33581c023134a2a756737e74a6de90ca",
     "scripts/prepare_upload.py": "c2933a3b305a91e851e378e00f390ab3ce2271cc6234fa1b6079576dde6bcb6c",
@@ -39,6 +39,11 @@
     "tests/test_wechat_confirmation.py": "c8f7b494c03bacef2fe234422e71a0a7635561b9252a63230a1f35219f3b6fdc",
     "tests/test_x_readback.py": "7af488834457a20ae6baf6337cd4725fa6c1581232e241772e4f2ae7e9458d9f",
     "tests/test_youtube_recovery.py": "583567c08bd4db790e03f4568ee407402039f89af4d9bbb06bbc2ca9b4a88144",
-    "tests/test_native_schedule_gate.py": "7bf3f827b0caa3de742b01cb0f4777c802c1573703fa45c524275f2d403bddef"
+    "tests/test_native_schedule_gate.py": "7bf3f827b0caa3de742b01cb0f4777c802c1573703fa45c524275f2d403bddef",
+    "scripts/series_batch.py": "1a5948766b02f569277c8c9abd09bd0e9c253aff658cb51b0b41ddeeade12c2f",
+    "scripts/weibo_video.py": "d34abe11a21055eea6c2517e0bd218a96ad923399d6657a5e6f417b58d2746af",
+    "scripts/youtube_existing_schedule.py": "72162b337563a74e1c5117e6d5a1ba631c951543fe964350c486b2f545ebb470",
+    "references/series-batch.md": "c90ac4ea7712640d684c4dc6057aed27e07154ad2573b1e2c016aaa7d8e076e9",
+    "tests/test_series_batch.py": "edf25cdf3fb612f7466004abce010492724d04ff77207327f9d263c136c23edc"
   }
 }

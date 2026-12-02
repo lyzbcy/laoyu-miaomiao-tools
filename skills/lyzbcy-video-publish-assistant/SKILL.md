@@ -2,18 +2,22 @@
 name: lyzbcy-video-publish-assistant
 description: 在已登录浏览器中准备抖音、B站、小红书和YouTube投稿，以红黄绿门禁恢复上传、核对封面和文案，按本次授权保存草稿或正式发布。
 metadata:
-  version: 1.3.14
+  version: 1.3.15
   source: https://raw.githubusercontent.com/lyzbcy/laoyu-miaomiao-tools/main/skills/lyzbcy-video-publish-assistant/SKILL.md
 ---
 
 # 多平台投稿
+
+优先运行已有脚本和账号已授权、已核验的接口。上传、排期、回读分别选可用入口。有既有回执先查原对象，只有缺口才打开发布器。稳定步骤随脚本、验证和最短调用示例一起回流。
+
+减脂日记批次从 [脚本入口](references/series-batch.md) 开始。微博非会员按本系列作者约定立即公开，其余平台按清单定时。X 的降规格授权按批次读取。
 
 1. **锁定目标。** 确认本次平台范围、实际账号、成片、封面、文案和可见性。准备或存草稿沿用该范围，正式提交须有本次授权并绑定稿件指纹。
 2. **恢复或准备。** 续跑先查同一 manifest 和 run-dir 的账本。成功步骤直接跳过。新稿用现有登录浏览器，按同一稿件完成上传、保存和字段回读。登录、身份或对象不明时停该平台，处理等待使用有界查询。[命令与断点](references/automation.md)
 3. **单次提交并核验。** 点提交前记尝试。结果不明、审核中或用户已手动提交时，按本期记录只读核验，避免重复上传或提交。回执区分草稿、受理、审核、平台内发布和公众可访问。
 4. **交付回执。** 逐平台报告实际状态、可验证链接和待办。接续制作时沿用同一项目及收尾账本。[收尾与恢复资料](references/closeout.md)
 
-正式版 1.3.13（2026-11-25），GitHub 发行包 v1.63.0。源码、安装与发行版本分别核对。
+当前发布助手版本见页首 metadata.version。
 
 ## AI 生成声明
 

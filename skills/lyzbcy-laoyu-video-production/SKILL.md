@@ -2,7 +2,7 @@
 name: lyzbcy-laoyu-video-production
 description: 捞鱼风格视频制作与改版，适用于生活 vlog、真人口播、知识讲解、教学和产品/软件演示。用真实素材、视听节奏、动效、配音、封面与交付复盘形成可复用的视频流程；不替代软件开发或漫剧制作。
 metadata:
-  version: 0.14.26
+  version: 0.14.27
   source: https://raw.githubusercontent.com/lyzbcy/laoyu-miaomiao-tools/main/skills/lyzbcy-laoyu-video-production/SKILL.md
 ---
 
