@@ -23,6 +23,7 @@
 | 封面、导出与证据分层 | [delivery](delivery.md) |
 | 数据、流程、观点、聚焦、转场的可运行动效 | [motion](motion.md) |
 | 玻璃叠层、OpenMotion 分镜、.motion 结构与 MEP 试用 | [玻璃动效与代码式剪辑](reference-motion.md) |
+| 一首歌匀速放到底、全片踩点的整曲剪辑：量拍网格、重击镜头校准、成片逐项验收 | [整曲按拍剪辑](song-grid.md) |
 | 程序化动画与依赖复用 | [remotion](remotion.md)、[tech](tech.md) |
 | 复盘重写与脚本行为验收 | [evolution](evolution.md) |
 | 完整交付后的运行小结、版本计数、经验评估、PR邀约与署名 | [run-summary](run-summary.md)；贡献、归档或清理触发时只读对应段 |
@@ -32,4 +33,4 @@
 
 教学先审、滑梯效应、角色日常片头与打标音源优先：读 [teaching-review](teaching-review.md)，再读取当前项目作者配置。
 
-金铲铲、规则反转、手指互动与游戏回放见[游戏实况剪辑](game-highlights.md)。
+金铲铲、规则反转、手指互动与游戏回放见[游戏实况剪辑](game-highlights.md)；一首歌放到底、全片踩点的整曲剪辑见[整曲按拍剪辑](song-grid.md)。
