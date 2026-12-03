@@ -1,4 +1,5 @@
 """Entry without a frontmatter file list: packaging falls back to the update manifest (lyzbcy-laoyu-video-production)."""
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -25,6 +26,15 @@ class VideoPackagingTest(unittest.TestCase):
     def test_every_update_manifest_file_exists_on_disk(self):
         manifest = json.loads((SKILL / 'update.json').read_text(encoding='utf-8'))
         self.assertEqual([rel for rel in manifest['sha256'] if not (SKILL / rel).is_file()], [])
+
+    def test_manifest_hashes_are_line_feed_hashes_for_component_sources(self):
+        """The silent updater hashes raw GitHub bytes (LF): .jsx/.tsx/.cs must be normalized like the other text files."""
+        manifest = json.loads((SKILL / 'update.json').read_text(encoding='utf-8'))
+        sources = [rel for rel in manifest['sha256'] if rel.lower().endswith(('.jsx', '.tsx', '.cs'))]
+        self.assertTrue(sources)
+        for rel in sources:
+            data = (SKILL / rel).read_bytes().replace(b'\r\n', b'\n')
+            self.assertEqual(hashlib.sha256(data).hexdigest(), manifest['sha256'][rel], rel)
 
 
 if __name__ == '__main__':

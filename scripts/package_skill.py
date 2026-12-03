@@ -54,9 +54,14 @@ EXCLUDES = {".update-check.json", ".DS_Store", "Thumbs.db"}
 
 
 def archive_bytes(rel: str, data: bytes) -> bytes:
-    """Normalize text only: binary PNG/font bytes must survive packaging unchanged."""
+    """Normalize text only: binary PNG/font bytes must survive packaging unchanged.
+
+    The silent updater hashes the raw GitHub bytes (LF), so every text suffix has to be listed here:
+    a CRLF checkout of an unlisted one (.jsx, .tsx, .cs once) ships a manifest the updater rejects as
+    'incomplete release'.
+    """
     suffix = Path(rel).suffix.lower()
-    text_suffixes = {'.md', '.py', '.json', '.jsonl', '.sh', '.txt', '.js', '.cjs', '.mjs',
+    text_suffixes = {'.md', '.py', '.json', '.jsonl', '.sh', '.txt', '.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.cs',
                      '.html', '.css', '.yml', '.yaml', '.toml', '.svg'}
     if suffix in text_suffixes or Path(rel).name in {'.gitignore', '.gitattributes', 'LICENSE', 'NOTICE'}:
         return data.replace(b'\r\n', b'\n')
