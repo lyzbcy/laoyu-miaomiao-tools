@@ -1,56 +1,51 @@
 import React from 'react';
 import {useCurrentFrame} from 'remotion';
-import {TL, FONT} from './lib';
+import {TL, FONT, beatAt} from './lib';
 
-// The invitation comes from the timeline (consts.py PROMO, with the editor's name filled in), word for word.
-const promo = TL.promo;
-// Width of a line of text at `size`: full-width glyphs take one em, Latin and digits a bit more than half.
-const textWidth = (text, size) => size * Array.from(text).reduce((w, ch) => w + (ch.charCodeAt(0) > 0x2e80 ? 1.02 : 0.58), 0) + size * 1.2;
-const channel = [{text: TL.channel, width: textWidth(TL.channel, 24) + 20}];
-const lines = [{text: promo, width: textWidth(promo, 19)}];
-
-function Band({baseline, height, items, size, speed, phase, material}) {
-  const f = useCurrentFrame();
-  const period = items.reduce((sum, item) => sum + item.width, 0);
-  const offset = phase - ((f / 60) * speed) % period;
-  return (
-    <g transform={`translate(0 ${baseline}) rotate(-30)`}>
-      <rect x="-90" y={-height / 2} width="620" height={height} fill={`url(#${material})`} stroke="#111" strokeWidth="3.4"/>
-      <path d={`M-90 ${-height / 2 + 3} h620`} stroke="#fff4be" opacity=".9" strokeWidth="1.5"/>
-      <path d={`M-90 ${height / 2 - 3} h620`} stroke="#9b6c32" opacity=".75" strokeWidth="1"/>
-      {[-1, 0, 1, 2, 3, 4].map((n) => {
-        let start = offset + n * period;
-        return items.map(({text, width}) => {
-          const x = start;
-          start += width;
-          return (
-            <g key={n + text.length} transform={`translate(${x} 0)`}>
-              <path d="M3 0l4 -4 4 4 -4 4z" fill="#111"/>
-              <text x="22" y="1" dominantBaseline="central" fontFamily={FONT} fontSize={size} fontWeight="800"
-                    fill="#111" textLength={width - 35} lengthAdjust="spacingAndGlyphs">{text}</text>
-            </g>
-          );
-        });
-      })}
-    </g>
-  );
+const bands = [
+  {id: 'gold', y: 116, height: 55, size: 31, weight: 800, speed: 24, gap: 32,
+   text: TL.channel, ink: '#503314', stops: ['#ffedaf', '#ffdb76', '#f4c451']},
+  {id: 'cream', y: 178, height: 41, size: 23, weight: 700, speed: 63, gap: 36,
+   text: TL.promo, ink: '#69461c',
+   stops: ['#fff5d4', '#ffe9ad', '#f3d594']},
+];
+const periods = new Map();
+function period(band) {
+  if (!periods.has(band.id)) {
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = `${band.weight} ${band.size}px ${FONT}`;
+    periods.set(band.id, ctx.measureText(band.text).width + band.gap);
+  }
+  return periods.get(band.id);
 }
 
-// Two slanted yellow straps with a black outline cross the top-left corner, like the corner of a wrapped gift:
-// the channel name on the wide one, the invitation on the narrow one, both scrolling for the whole film.
+function Ribbon({band, frame}) {
+  const w = period(band), h = band.height;
+  const x = 8 - (frame / 60 * band.speed) % w;
+  const sweep = (beatAt(frame) % 8) / 1.2;
+  return <g transform={`translate(0 ${band.y}) rotate(-32)`}>
+    <defs>
+      <linearGradient id={band.id} x1="0%" y1="0%" x2="0%" y2="100%">
+        {band.stops.map((color, i) => <stop key={color} offset={i / 2} stopColor={color} />)}
+      </linearGradient>
+      <linearGradient id={band.id + "-glint"}><stop stopColor="white" stopOpacity="0"/><stop offset=".5" stopColor="white" stopOpacity=".21"/><stop offset="1" stopColor="white" stopOpacity="0"/></linearGradient>
+    </defs>
+    <rect x="-100" y={-h/2} width="720" height={h} fill={`url(#${band.id})`} />
+    <path d={`M-100 ${-h/2+2}h720`} stroke="#fff9d8" strokeOpacity=".76" strokeWidth="1.5"/>
+    {Array.from({length: Math.ceil(580/w)+3}, (_, i) => {
+      const left = x+(i-1)*w;
+      return <g key={i} fill={band.ink}>
+        <text x={left} y="1" dominantBaseline="central" fontFamily={FONT} fontWeight={band.weight} fontSize={band.size}>{band.text}</text>
+        <path d={`M${left+w-band.gap/2} -4 l4 4 -4 4 -4 -4z`} opacity=".65"/>
+      </g>;
+    })}
+    {sweep<1 && <rect x={-170+670*sweep} y={-h/2} width="100" height={h} fill={`url(#${band.id}-glint)`}/>}
+  </g>;
+}
+
 export function CornerWrap() {
-  return (
-    <svg width="380" height="216" viewBox="0 0 380 216" style={{position: 'absolute', left: 0, top: 0, overflow: 'hidden', pointerEvents: 'none'}}>
-      <defs>
-        <linearGradient id="satin" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
-          <stop stopColor="#edb846"/><stop offset=".37" stopColor="#ffe593"/><stop offset=".68" stopColor="#f9d466"/><stop offset="1" stopColor="#daa23c"/>
-        </linearGradient>
-        <linearGradient id="champagne" x1="0" y1="0" x2="0" y2="1">
-          <stop stopColor="#f2c761"/><stop offset=".54" stopColor="#ffe7a1"/><stop offset="1" stopColor="#dcb35e"/>
-        </linearGradient>
-      </defs>
-      <Band baseline={135} height={36} items={channel} size={24} speed={40} phase={14} material="satin"/>
-      <Band baseline={181} height={29} items={lines} size={19} speed={62} phase={-8} material="champagne"/>
-    </svg>
-  );
+  const frame=useCurrentFrame();
+  return <svg width="390" height="214" viewBox="0 0 390 214" style={{position:'absolute',left:0,top:0,overflow:'hidden',pointerEvents:'none'}}>
+    {bands.map(band => <Ribbon key={band.id} band={band} frame={frame} />)}
+  </svg>;
 }

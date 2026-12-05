@@ -53,7 +53,7 @@ export function Box({e, f, shot}) {
   const beat = Math.max(0, Math.cos((b - e.beat) * Math.PI * 2)) * (b >= e.beat ? 1 : 0);   // breathes on every beat
   return (
     <div style={{position: 'absolute', left: r.left, top: r.top, width: r.width, height: r.height, boxSizing: 'border-box',
-                 transform: `scale(${(0.7 + 0.3 * p) * (1 + 0.025 * beat) * (1 - q)})`, opacity: p * (1 - q),
+                 opacity: p * (1 - q),
                  border: `${e.thick}px solid ${e.color}`, borderRadius: e.r,
                  boxShadow: `0 0 0 3px rgba(0,0,0,.5), 0 0 ${22 + 14 * beat}px ${e.color}77, inset 0 0 24px ${e.color}33`}} />
   );

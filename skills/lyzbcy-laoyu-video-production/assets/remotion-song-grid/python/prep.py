@@ -33,16 +33,19 @@ def frames_of(path):
 
 def signature(clip):
     """What a clip is made from. Change any of it (the crop and the colour chain included) and the clip is cut again."""
-    key = f"{clip['src']:.5f}|{clip['n']}|{clip['speed']}|{SRC.stat().st_size}|{CROP_X},{CROP_Y},{CROP_W},{CROP_H}|{TO_SDR}{GRADE}"
+    key = f"{clip['src']:.5f}|{clip['n']}|{clip['pre']}|{clip['speed']}|{SRC.stat().st_size}|{CROP_X},{CROP_Y},{CROP_W},{CROP_H}|{TO_SDR}{GRADE}"
     return hashlib.sha1(key.encode()).hexdigest()[:12]
 
 
 def cut_clip(clip):
     """`n` frames of the recording from source time `src`, tone-mapped, played at `speed`.
 
-    A hit shot's clip starts `pre` frames before its impact, so in the film frame `pre` of the clip is the beat itself.
+    A hit shot's clip starts `pre` frames before its impact and carries the whole shot, wind-up included: in the film
+    frame `pre` of the clip is the beat itself, and nothing of it stands still. (The first version cut `n` frames from
+    there, so the last `pre` frames were a freeze of the last frame; invisible while `pre` was 4 or 5 and the next shot's
+    wind-up covered them, but a longer wind-up on a short shot lost its impact frame altogether.)
     """
-    n, speed = clip['n'], clip['speed']
+    n, speed = clip['n'] + clip['pre'], clip['speed']
     vf = (f'crop={CROP_W}:{CROP_H}:{CROP_X}:{CROP_Y},{TO_SDR}{GRADE},'
           f'setpts=(PTS-STARTPTS)/{speed},fps={FPS},tpad=stop_mode=clone:stop_duration=2,trim=end_frame={n}')
     out = CLIPS / f"{clip['id']}.mp4"
@@ -117,7 +120,7 @@ def main():
         if not force and old.get(f'clip:{cid}') == sig and out.exists():
             continue
         cut_clip(s)
-        print('clip', cid, s['n'], 'frames', flush=True)
+        print('clip', cid, s['n'] + s['pre'], 'frames', flush=True)
 
     for name, t in T.STILLS.items():
         key = f'still:{name}'

@@ -1,5 +1,5 @@
 """The whole cut of this episode, written in beats. This file is the single source of truth: picture, overlays,
-sound effects, comments and subtitles all read from it.
+sound effects, comments, the lyric caption and subtitles all read from it.
 
 Clock
 - The song plays once, start to finish, at one constant speed (consts.ATEMPO). Nothing is cut out and the tempo never changes.
@@ -11,7 +11,10 @@ Clock
 - The film starts on a bar line (K0) and every shot, sticker, stamp, shake, flash and sound effect below is placed on
   the eighth-note grid (whole or half beat): the helpers snap what they are given, audit.py proves it.
 - A hit shot starts `pre` frames before its beat and its impact frame is the frame of the beat. python hitcalib.py
-  finds the start that does it for each one (the recording may drop frames, so it is measured, not assumed).
+  finds the start that does it for each one (the recording may drop frames, so it is measured, not assumed). The clip
+  carries the wind-up and the whole shot, so `pre` may be as long as the shot needs.
+- The lyric caption (optional, section E): one lyric() call per sung line, every character on the beat it is sung, on
+  the quarter-note grid. python lyric_fit.py turns timed lyrics into those calls; audit.py checks them.
 - The comments scroll the whole film and leave while the end card comes in: the end card is read, not watched.
 
 Source facts of the episode go here, in source seconds, each one read from a still (python grid_still.py <t> <out.jpg>
@@ -50,7 +53,7 @@ def F(k):
 
 DURATION = F(END) + 18
 
-SHOTS, STILLS, EVENTS, SOUNDS, DANMAKU, CUES, STICKERS = [], {}, [], [], [], [], {}
+SHOTS, STILLS, EVENTS, SOUNDS, DANMAKU, CUES, STICKERS, LYRICS = [], {}, [], [], [], [], {}, []
 _counter = [0]
 
 
@@ -73,6 +76,7 @@ def shot(id, b0, b1, src=None, hit=None, pre=4, speed=1.0, frozen=None, focus=(1
     hit     source time (frame j at j/60 s) of the first frame that shows an impact; it lands exactly on beat b0.
             The clip starts `pre` frames earlier and the shot starts that much before the beat (Film.jsx), so the
             wind-up replaces the tail of the previous shot and the impact is on the beat itself. audit.py checks it.
+            `pre` may be longer than a few frames: prep.py cuts the wind-up and the whole shot.
     frozen  name of a still (see still()) shown instead of video.
     focus/z camera centre and zoom; cam = [[beat, cx, cy, z], ...] overrides it with keyframes on beats.
     """
@@ -160,6 +164,42 @@ def cue(beat, text, en):
     CUES.append(dict(beat=grid(beat), zh=text, en=en))
 
 
+def snap4(k):
+    """The quarter-note grid. A sung character may sit between the half beats, and so may the end of its line."""
+    return math.floor(k * 4 + 0.5) / 4
+
+
+def latin(text):
+    return any(c.isascii() and c.isalpha() for c in text)
+
+
+def lyric(text, beats, en, key=(), emoji=None, hold=2.5):
+    """One sung line of the caption (drawn by lyrics.jsx). It comes in with its first unit and leaves after its last
+    one: half a beat later at least, `hold` beats later at most, and never later than the next line.
+
+    text   the line as sung, phrases separated by '|'. A unit is a Chinese character or a Latin word.
+    beats  one per unit: the beat it is sung on (quarter-note grid). None = spread evenly between its known neighbours.
+    en     the other language, as many phrases (' | ' between them); each phrase appears with the first unit of its phrase.
+    key    the units that are stressed (bigger, with a highlighter behind them).
+    emoji  {unit: glyph}: a glyph that floats up from that unit on its beat.
+    """
+    phrases = [p.split(' ') if latin(p) else list(p.replace(' ', '')) for p in text.split('|')]
+    units = [u for p in phrases for u in p]
+    bs = list(beats)
+    known = [i for i, b in enumerate(bs) if b is not None]
+    for a, b in zip(known, known[1:]):                      # the unknown ones: evenly between the known ones, on the grid
+        for i in range(a + 1, b):
+            bs[i] = math.floor((bs[a] + (bs[b] - bs[a]) * (i - a) / (b - a)) * 4 + 0.5) / 4
+    assert len(bs) == len(units) and all(b is not None for b in bs), (text, bs)
+    assert all(a < b for a, b in zip(bs, bs[1:])), (text, bs)
+    assert all(abs(b * 4 - round(b * 4)) < 1e-6 for b in bs), (text, bs)
+    other = [t.strip() for t in en.split('|')]
+    assert len(other) == len(phrases), (text, en)
+    assert all(0 <= i < len(units) for i in list(key) + list(emoji or {})), (text, key, emoji)
+    LYRICS.append(dict(text=text, units=units, phrase=[pi for pi, p in enumerate(phrases) for _ in p], beats=bs,
+                       en=other, key=list(key), emoji=emoji or {}, hold=hold, other=' | '.join(other)))
+
+
 # ------------------------------------------------------------------ geometry, read from gridded stills
 TARGET = (1170, 540)            # something worth pointing at, in content pixels
 PANEL = [1790, 78, 520, 150]    # a HUD element worth magnifying
@@ -211,6 +251,13 @@ sfx(20, 'chime', .8); punch(20, .1)
 sfx(21, 'pop', .6); sfx(22, 'pop', .6); sfx(23, 'ding', .7)
 stick(23.5, S_WAVE, 'bl', 260, out=END + 1, rot=-6)
 cue(16, '第一名。', 'First place.')
+
+# ------------------------------------------------------------------ E. the lyric caption (optional): every character on the beat it is sung
+# One call per sung line; the text here is placeholder, not a song. Use the official lyrics of the song, time them with
+# python lyric_fit.py, and keep both in the project: lyrics and their timing file never go into the skill.
+# Without this section (or with it empty) the caption draws nothing.
+lyric('第一句|示例歌词', [6, 6.5, 7, 7.5, 7.75, 8.5, 9], 'First phrase | example line', key=(2, 6), emoji={6: '💡'})
+lyric('Words|on|the beat', [12, 13, 13.5, 14], '每个字 | 都 | 在拍点上', key=(2,), emoji={2: '👀'})
 
 # the tally top right (counts the `tick` events), and the thumb interaction over section C
 ev('counter', 4.5, out=16.0, label='拿到', glyph='🐻')
@@ -268,6 +315,17 @@ def danmaku_lanes():
     return out_list
 
 
+def lyric_rows():
+    """The caption lines as the renderer and audit.py read them, each with the beat it leaves at (the last line: with
+    the end card, like the comments)."""
+    rows = []
+    for i, l in enumerate(LYRICS):
+        last = l['beats'][-1]
+        nxt = LYRICS[i + 1]['beats'][0] if i + 1 < len(LYRICS) else next((e['beat'] for e in EVENTS if e['kind'] == 'endcard'), float(END))
+        rows.append(dict(l, out=max(snap4(last + 0.5), min(snap4(nxt), snap4(last + l['hold'])))))
+    return rows
+
+
 def export():
     SHOTS.sort(key=lambda s: s['start'])
     # every frame has footage, except inside a full-frame number that stands in for it
@@ -286,7 +344,7 @@ def export():
                     shots=[dict(id=s['id'], start=s['start'], end=s['end'], b0=s['b0'], b1=s['b1'], frozen=s['frozen'], hit=s['hit'],
                                 cam=s['cam'], pre=s['pre'], tag=s['tag']) for s in SHOTS],
                     events=sorted(EVENTS, key=lambda e: e['beat']),
-                    danmaku=danmaku_lanes(), grip=GRIP, editor=EDITOR, channel=CHANNEL,
+                    danmaku=danmaku_lanes(), lyrics=lyric_rows(), grip=GRIP, editor=EDITOR, channel=CHANNEL,
                     stickers=STICKERS, stills=dict(STILLS), collection=COLLECTION, promo=PROMO.format(editor=EDITOR))
     sounds = [dict(t=round(out(s['beat']) - s['lead'], 5), name=s['name'], gain=s['gain'], pan=s['pan'], beat=s['beat']) for s in SOUNDS]
     return timeline, sounds, clips
@@ -309,7 +367,7 @@ def write():
     (root / 'out').mkdir(exist_ok=True)
     (root / 'out' / 'subtitles.srt').write_text('\n\n'.join(lines) + '\n', 'utf-8-sig')
     print(f'{len(SHOTS)} shots, {len(clips)} clips, {len(EVENTS)} events, {len(SOUNDS)} sounds, '
-          f'{len(timeline["danmaku"])} danmaku, {DURATION} frames = {DURATION / FPS:.2f}s')
+          f'{len(timeline["danmaku"])} danmaku, {len(LYRICS)} lyric lines, {DURATION} frames = {DURATION / FPS:.2f}s')
 
 
 if __name__ == '__main__':

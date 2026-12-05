@@ -17,6 +17,10 @@ from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 BASE = "https://raw.githubusercontent.com/lyzbcy/laoyu-miaomiao-tools/main/skills/"
+# Files one manifest may name. 0.14.29 shipped 120: the bound of 100 it had refused it, so no install updated silently.
+MAX_FILES = 200
+SECONDS_A_FILE = 2                          # on top of the minute, for every file the manifest names
+STALE_LOCK = 60 + SECONDS_A_FILE * MAX_FILES + 60   # a lock is an updater that is gone only once no update could still run
 
 
 def version(text):
@@ -112,7 +116,7 @@ def check(root, fetch=None, today=None):
     # Author's source checkout is maintained by the release process.
     if any((p / '.git').exists() for p in [root, *root.parents]):
         return 'source_checkout'
-    if lock.exists() and time.time() - lock.stat().st_mtime > 120:
+    if lock.exists() and time.time() - lock.stat().st_mtime > STALE_LOCK:
         lock.unlink(missing_ok=True)
     try:
         fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
@@ -151,8 +155,11 @@ def check(root, fetch=None, today=None):
             result = 'current'
         else:
             hashes = manifest['sha256']
-            if not isinstance(hashes, dict) or not 1 <= len(hashes) <= 100 or 'SKILL.md' not in hashes:
+            if not isinstance(hashes, dict) or not 1 <= len(hashes) <= MAX_FILES or 'SKILL.md' not in hashes:
                 raise ValueError('invalid files')
+            # Each file is one request. At the 0.7 s a request can take on a slow network the 126 files of 0.14.30
+            # did not fit in the minute, and the update stopped at the 83rd: the minute, and two seconds a file.
+            deadline = time.monotonic() + 60 + SECONDS_A_FILE * len(hashes)
             files = {}
             total = 0
             for rel, digest in hashes.items():

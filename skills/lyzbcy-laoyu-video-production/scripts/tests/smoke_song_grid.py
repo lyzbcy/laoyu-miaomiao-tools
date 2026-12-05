@@ -11,12 +11,16 @@ is created (it holds everything generated, about 60 MB). What is made in <work>/
     工程/冒烟/            the template, with consts.py filled in; stickers/ holds four blank stickers
 
 Then the documented steps run: song_grid.py (its period and phase go into consts.py; once more with the tempo given),
-song_strip.py, prep.py, sfx.py, hitcalib.py, grid_still.py, hitstrip.py, beatsheet.py, build.py, and filmmatch.py on
-the film it made. The first build must end with ACCEPTED, the second must end with ACCEPTED without rendering a piece
-again, and a piece of an earlier, longer cut lying in out/ must not fail the check of the current pieces. After a
-source file changes, build.py --skip-render must refuse the stale pieces (CHECK FAILED), beatsheet.py must render its
-stills again, and the next full build must render every piece again and end with ACCEPTED, with render.cjs having
-removed the leftover piece. Logs are kept next to 项目: build-*.log, steps.log, filmmatch.log.
+song_strip.py, lyric_fit.py (a timing file of the example's two lyric lines must come back beat for beat), lyric_vote.py
+(it must stop without a speech model and download nothing), lyric_strip.py, prep.py, sfx.py, hitcalib.py, grid_still.py,
+hitstrip.py, beatsheet.py, build.py, and filmmatch.py on the film it made. In the film, the caption's bar must be in the
+bottom band at a sung beat, and at beats without a line the band must be plain footage. With the caption taken out of
+the timeline, audit.py must say so and still run its other checks. The first build must end with ACCEPTED, the second
+must end with ACCEPTED without rendering a piece again, and a piece of an earlier, longer cut lying in out/ must not
+fail the check of the current pieces. After a source file changes, build.py --skip-render must refuse the stale pieces
+(CHECK FAILED), beatsheet.py must render its stills again, and the next full build must render every piece again and
+end with ACCEPTED, with render.cjs having removed the leftover piece. Logs are kept next to 项目: build-*.log,
+steps.log, filmmatch.log.
 Exit 0 only when all of that holds. Needs ffmpeg, ffprobe, Node and the Remotion runtime named in render.local.json.
 """
 import json
@@ -157,6 +161,20 @@ def steps():
     r = run([sys.executable, 'timeline.py'], build, log)        # the example timeline of the template, as it is
     assert r.returncode == 0 and 'shots' in r.stdout, 'timeline.py: ' + r.stdout[-300:] + r.stderr[-600:]
     say(f'timeline.py: {r.stdout.strip().splitlines()[-1]}')
+    lyric = json.loads((build / 'src' / 'timeline.generated.json').read_text('utf-8'))['lyrics']
+    folder = build / 'review' / 'lyrics'
+    folder.mkdir(parents=True, exist_ok=True)
+    timed = folder / 'timed.json'                      # the example's lines as a timing file: every unit exactly on its beat
+    timed.write_text(json.dumps(dict(clock=1.0, lines=[dict(text=l['text'], en=l['other'], start=[round((phase + k * period - 1.0) * 1000, 3) for k in l['beats']])
+                                                     for l in lyric]), ensure_ascii=False), 'utf-8')
+    r = run([sys.executable, 'lyric_fit.py', timed], build, log)
+    calls = [f"lyric('{l['text']}', [{', '.join(f'{b:g}' for b in l['beats'])}], '{l['other']}')" for l in lyric]
+    assert r.returncode == 0 and all(c in r.stdout for c in calls), 'lyric_fit.py:\n' + r.stdout[-600:] + r.stderr[-600:]
+    r = run([sys.executable, 'lyric_vote.py', timed, '--model', work / 'no-model'], build, log)
+    assert r.returncode != 0 and 'Nothing is downloaded' in r.stdout + r.stderr, 'lyric_vote.py must stop without a model, downloading nothing'
+    r = run([sys.executable, 'lyric_strip.py', '6', '9', '6:第'], build, log)
+    assert r.returncode == 0 and (folder / 'strip_6_9.png').is_file(), 'lyric_strip.py: ' + r.stdout[-300:] + r.stderr[-600:]
+    say(f'lyric_fit.py: {len(lyric)} lines come back beat for beat; lyric_vote.py stops without a model; lyric_strip.py wrote its picture')
     r = run([sys.executable, 'sfx.py'], build, log)               # build.py does this too; here first, so that src/ is complete
     assert r.returncode == 0 and (build / 'src' / 'sfx.generated.json').is_file(), 'sfx.py: ' + r.stdout[-300:] + r.stderr[-600:]
     say(f'sfx.py: {len(list((build / "media" / "sfx").glob("*.wav")))} sounds')
@@ -203,6 +221,45 @@ def main():
     assert list((project / '交付').glob(f'{TITLE}-中英字幕.srt')), 'the subtitle file is missing'
     sheets = len(list((project / '交付').glob(f'{TITLE}-逐拍静帧-*.jpg')))
     say(f'build 1: {film.stat().st_size / 1e6:.1f} MB film, sha256 {report["sha256"][:16]}…, {sheets} beat sheet(s)')
+
+    def band(beat):
+        """Spread of the light across the caption's band of the frame at a beat (the footage there is one flat colour)."""
+        r = run([sys.executable, '-c', 'import sys, timeline; print(timeline.out(float(sys.argv[1])))', f'{beat}'], build)
+        assert r.returncode == 0 and re.fullmatch(r'[\d.]+', r.stdout.strip()), 'the film time of a beat: ' + r.stderr[-300:]
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', r.stdout.strip(), '-i', str(film), '-frames:v', '1', '-f', 'rawvideo',
+                             '-pix_fmt', 'gray', '-'], capture_output=True, check=True).stdout
+        return float(np.frombuffer(raw, np.uint8).reshape(1080, 1920)[880:1036, 440:1480].std())
+    # Inside the first line (beats 6-11.5); no line before 6 or after 16.5. The recording's moving block reaches the
+    # band in the zoomed shots (beat 3 sits right in it), so the reference beats are ones that measure plain, and the
+    # first assertion keeps them that.
+    sung, silent = band(7.3), [band(b) for b in (1.0, 5.0, 18.0)]
+    say(f'the caption in the film: spread across its band {sung:.1f} at beat 7.3 (a line being sung), ' + ', '.join(f'{v:.1f}' for v in silent) + ' without one')
+    assert max(silent) < 2, 'the band is not plain footage where no line is sung: these beats no longer work as the reference'
+    assert sung > 15, 'the caption\'s bar is not where the timeline says: the film does not show the caption as authored'
+
+    # The caption is optional. Without it the audit must still run its other checks: the first cut of the caption had
+    # moved three groups of them behind the "no lyric caption" return.
+    tl = build / 'timeline.py'
+    keep_tl = tl.read_bytes()
+    bare = re.sub(r'(?m)^(lyric\(.+)$', r'#\g<1>', keep_tl.decode('utf-8'))
+    assert bare.count('\n#lyric(') == 2, 'the example no longer has its two lyric() lines to take out'
+    generated = build / 'src' / 'timeline.generated.json'
+    caption = json.loads(generated.read_text('utf-8'))['lyrics']
+    assert len(caption) == 2, 'the generated timeline of the example does not carry its two lines'
+    tl.write_bytes(bare.encode('utf-8'))
+    try:
+        r = run([sys.executable, 'audit.py'], build, work / 'steps.log')
+    finally:
+        tl.write_bytes(keep_tl)
+    assert r.returncode == 0 and '[lyrics] no lyric caption in this timeline' in r.stdout, \
+        'audit.py without the caption:\n' + r.stdout[-900:] + r.stderr[-600:]
+    assert all(h in r.stdout for h in ('[timeline] the song: one speed', '[timeline] the grid in consts.py',
+                                      '[timeline] assets the timeline names')), \
+        'audit.py without the caption left out a group of checks:\n' + r.stdout[-900:]
+    r = run([sys.executable, 'timeline.py'], build, work / 'steps.log')      # the generated timeline gets its caption back
+    assert r.returncode == 0 and json.loads(generated.read_text('utf-8'))['lyrics'] == caption, \
+        'the caption did not come back into the generated timeline'
+    say('audit.py without the caption: the song, the grid and the assets are still checked')
     code, last, pieces, text = build_run(2)
     say(f'build 2: exit {code}, last line "{last}", {pieces} pieces rendered again')
     assert code == 0 and last == 'ACCEPTED' and pieces == 0, text[-1500:]

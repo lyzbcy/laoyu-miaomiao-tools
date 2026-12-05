@@ -7,6 +7,7 @@ import {
 } from './parts';
 import {GripGuide, PushFootage} from './grip';
 import {CornerWrap} from './corner';
+import {Lyrics} from './lyrics';
 
 // Events that must follow the game picture (and the camera) live inside the moving world.
 const IN_WORLD = (e) => e.kind === 'box' || e.kind === 'ring' || e.kind === 'apple' || (e.kind === 'emoji' && e.on);
@@ -83,6 +84,7 @@ export function Film() {
       {TL.events.map((e) => (on(f, e) && !IN_WORLD(e) ? <React.Fragment key={e.id}>{overlay(e)}</React.Fragment> : null))}
       <GripGuide cue={TL.grip} />
       <AbsoluteFill style={{opacity: comments, pointerEvents: 'none'}}><Danmaku /></AbsoluteFill>
+      <Lyrics />
       <CornerWrap />
       <AbsoluteFill style={{background: '#000', opacity: prog(f, TL.endBeat - 0.5, TL.endBeat + 0.3), pointerEvents: 'none'}} />
     </AbsoluteFill>

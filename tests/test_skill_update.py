@@ -1,8 +1,10 @@
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -70,6 +72,57 @@ class UpdateTests(unittest.TestCase):
         update.write_json(self.root/'.update-journal.json', {'SKILL.md':True})
         self.assertEqual(self.run_check(), 'updated')
         self.assertFalse(backup.exists())
+
+    def test_manifest_with_more_than_100_files_installs(self):
+        # 0.14.29 shipped 120 files; the updater's bound of 100 refused it, so no install updated silently
+        content = b'x'
+        self.files = {f'docs/f{i:03}.md': content for i in range(update.MAX_FILES - 1)}
+        self.files['SKILL.md'] = self.old.replace(b'0.1.0', b'0.2.0')
+        self.hashes = {k: hashlib.sha256(v).hexdigest() for k, v in self.files.items()}
+        self.assertEqual(self.run_check(), 'updated')
+        self.assertEqual(len(list((self.root/'docs').iterdir())), update.MAX_FILES - 1)
+        # one file more than the bound is still refused, and before any file is fetched: the updater reports every
+        # failure alike, so the requests it made are what can be checked
+        (self.root/'SKILL.md').write_bytes(self.old)
+        self.files['docs/one-more.md'] = content
+        self.hashes['docs/one-more.md'] = hashlib.sha256(content).hexdigest()
+        requested = []
+        self.assertEqual(self.run_check(lambda rel: requested.append(rel) or self.fetch(rel), day='2026-10-20'), 'failed')
+        self.assertEqual(requested, ['update.json'])
+        self.assertFalse((self.root/'docs/one-more.md').exists())
+
+    def test_the_budget_grows_with_the_manifest_on_a_slow_network(self):
+        # 0.14.30 names 126 files, one request each: at 0.7 s a request the flat minute stopped the update at the 83rd
+        content = b'x'
+        self.files = {f'docs/f{i:03}.md': content for i in range(125)}
+        self.files['SKILL.md'] = self.old.replace(b'0.1.0', b'0.2.0')
+        self.hashes = {k: hashlib.sha256(v).hexdigest() for k, v in self.files.items()}
+        clock = [0.0]
+        def slow(rel):
+            clock[0] += 0.7
+            return self.fetch(rel)
+        with patch.object(update.time, 'monotonic', side_effect=lambda: clock[0]):
+            self.assertEqual(self.run_check(slow), 'updated')
+        self.assertAlmostEqual(clock[0], 0.7 * (1 + len(self.files)), places=9)      # the manifest and every file, once each
+
+    def test_the_lock_of_a_running_updater_is_not_taken_for_a_dead_one(self):
+        # the budget of an update is minutes on a slow network now: a second updater starting meanwhile waits, it does
+        # not begin the same update over
+        lock = self.root/'.update-check.lock'
+        lock.touch()
+        os.utime(lock, (time.time() - 300,) * 2)
+        self.assertEqual(self.run_check(lambda _: self.fail('a running updater was started a second time')), 'busy')
+        os.utime(lock, (time.time() - update.STALE_LOCK - 5,) * 2)     # older than any update can run: its owner is gone
+        self.assertEqual(self.run_check(), 'updated')
+        self.assertFalse(lock.exists())
+
+    def test_shipped_manifest_passes_the_updater_it_ships_with(self):
+        # 0.14.29 did not: the release and its updater disagreed about how many files a manifest may name
+        shipped = json.loads((SCRIPT.parent.parent/'update.json').read_text(encoding='utf-8'))
+        self.assertEqual(shipped['name'], 'lyzbcy-laoyu-video-production')
+        self.assertLessEqual(len(shipped['sha256']), update.MAX_FILES)
+        self.assertEqual(update.version((SCRIPT.parent.parent/'SKILL.md').read_text(encoding='utf-8-sig')),
+                         tuple(map(int, shipped['version'].split('.'))))
 
     def test_path_escape_is_rejected(self):
         self.hashes['../outside.txt']=hashlib.sha256(b'x').hexdigest()

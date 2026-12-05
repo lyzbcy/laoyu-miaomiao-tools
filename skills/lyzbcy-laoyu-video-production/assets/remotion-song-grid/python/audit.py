@@ -64,6 +64,7 @@ def timeline_checks():
           f'to the grid by the helpers in timeline.py, and the thumb guide is converted from frames. '
           f'Of {len(TL["events"])} picture events {sum(1 for e in TL["events"] if float(e["beat"]).is_integer())} start on a whole beat, '
           f'the rest on the half; of {len(SOUNDS)} sound cues {sum(1 for s in SOUNDS if float(s["beat"]).is_integer())} on a whole beat')
+    lyric_checks()
 
     print('[timeline] the song: one speed, one unbroken stretch')
     a, b = T.song_span()
@@ -113,18 +114,55 @@ def timeline_checks():
                                    f'{len({s["name"] for s in SOUNDS})} sounds are all present')
 
 
+def lyric_checks():
+    """The caption (when the timeline has one): every unit on the quarter-note grid, inside the film, in singing order;
+    every line leaves after its last unit and before the next line starts; the translation has as many phrases."""
+    lines = TL.get('lyrics') or []
+    if not lines:
+        print('[lyrics] no lyric caption in this timeline')
+        return
+    print('[lyrics] the caption: every unit on the quarter-note grid, inside the film, in singing order')
+    units = [b for l in lines for b in l['beats']]
+    off = [b for b in units + [l['out'] for l in lines] if abs(b * 4 - round(b * 4)) > 1e-6]
+    ordered = all(b < c for l in lines for b, c in zip(l['beats'], l['beats'][1:]))
+    inside = all(T.K0 <= l['beats'][0] and l['out'] <= T.END for l in lines)
+    spans = all(l['out'] > l['beats'][-1] and (i + 1 == len(lines) or l['out'] <= lines[i + 1]['beats'][0]) for i, l in enumerate(lines))
+    phrases = all(len(set(l['phrase'])) == len(l['en']) and len(l['units']) == len(l['beats']) == len(l['phrase']) for l in lines)
+    keys = all(0 <= k < len(l['beats']) for l in lines for k in list(l['key']) + [int(k) for k in l['emoji']])
+    check(not off and ordered and inside and spans and phrases and keys,
+          f'{len(lines)} lines, {len(units)} units (characters or words): {sum(1 for b in units if float(b).is_integer())} on a whole beat, '
+          f'{sum(1 for b in units if abs(b * 2 - round(b * 2)) < 1e-6 and not float(b).is_integer())} on a half, the rest on a quarter; '
+          f'{sum(len(l["key"]) for l in lines)} stressed, {sum(len(l["emoji"]) for l in lines)} with a glyph; every line ends after its last '
+          f'unit and before the next line; every phrase of the translation has its phrase in the sung line')
+    for l in lines:
+        print(f'         {l["beats"][0]:6.2f} - {l["out"]:<6g} {l["text"]}   ' + ' '.join(f'{u}{b:g}' for u, b in zip(l['units'], l['beats'])))
+        print(f'                 {l["other"]}')
+
+
+def clip_frames(path):
+    """Exact frame count of an encoded clip (decoded, not read from the header)."""
+    out = subprocess.run(['ffprobe', '-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames',
+                          '-of', 'csv=p=0', str(path)], capture_output=True, text=True, encoding='utf-8', errors='replace')
+    return int(re.search(r'\d+', out.stdout).group()) if out.returncode == 0 else -1
+
+
 def hit_frames():
-    """In every hit clip the frame with the biggest change must be the frame its beat lands on (`pre`)."""
+    """In every hit clip the frame with the biggest change must be the frame its beat lands on (`pre`), and the clip must
+    be long enough to carry its whole shot: the wind-up, then the shot on to its end (nothing of it may stand still)."""
     print('[clips] the impact frame of every hit clip is the frame of its beat')
-    bad = []
+    bad, short = [], []
     hits = [s for s in TL['shots'] if s['hit'] is not None]
     for s in hits:
+        want = s['end'] - s['start'] + s['pre']
+        if (CLIPS / f"{s['id']}.mp4").exists() and clip_frames(CLIPS / f"{s['id']}.mp4") < want:
+            short.append(s['id'])
         p, lo = s['pre'], max(0, s['pre'] - 3)
         f = frames(CLIPS / f"{s['id']}.mp4", p + 4, w=292, h=142)[lo:]
         d = np.abs(f[1:] - f[:-1]).mean(axis=(1, 2, 3))
         if lo + int(np.argmax(d)) + 1 != p:
             bad.append(s['id'])
     check(not bad, f'{len(hits)} hit clips, each showing its impact on clip frame `pre`, where the beat is; off: {bad}')
+    check(not short, f'{len(hits)} hit clips each carry their whole shot, wind-up and all (shot frames plus `pre`); short: {short}')
 
 
 def density():
