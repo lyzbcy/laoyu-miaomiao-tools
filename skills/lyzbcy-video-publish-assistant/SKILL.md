@@ -2,7 +2,7 @@
 name: lyzbcy-video-publish-assistant
 description: 在已登录浏览器中准备抖音、B站、小红书和YouTube投稿，以红黄绿门禁恢复上传、核对封面和文案，按本次授权保存草稿或正式发布。
 metadata:
-  version: 1.3.15
+  version: 1.3.16
   source: https://raw.githubusercontent.com/lyzbcy/laoyu-miaomiao-tools/main/skills/lyzbcy-video-publish-assistant/SKILL.md
 ---
 
@@ -17,7 +17,7 @@ metadata:
 3. **单次提交并核验。** 点提交前记尝试。结果不明、审核中或用户已手动提交时，按本期记录只读核验，避免重复上传或提交。回执区分草稿、受理、审核、平台内发布和公众可访问。
 4. **交付回执。** 逐平台报告实际状态、可验证链接和待办。接续制作时沿用同一项目及收尾账本。[收尾与恢复资料](references/closeout.md)
 
-当前发布助手版本见页首 metadata.version。
+当前发布助手版本见页首 metadata.version（正式版 1.3.16）。
 
 ## AI 生成声明
 
@@ -36,7 +36,7 @@ metadata:
 ## 按任务读取
 
 - 抖音、B站、小红书、YouTube 的声明、封面、合集和控件差异查[对应平台](references/platforms.md)。
-- 未见提交回执、用户已接管或富文本有歧义时查[恢复路径](references/receipt-recovery.md)。
+- 未见提交回执、用户已接管、需要作者扫码或富文本有歧义时查[恢复路径](references/receipt-recovery.md)。
 - 用户选择扩展平台时查[扩展路由](references/expansion.md)。多期批量查[矩阵](references/matrix.md)，跨平台串行与扫码查[运行手册](references/multiplatform-runbook.md)，游戏、活动或限时任务查[专项日志](references/game-release-log.md)。
 - 每天首次使用按[静默更新](references/update.md)后台查新。维护时查[离线回归与同步](references/regression.md)。
 
