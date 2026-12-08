@@ -12,7 +12,7 @@
 ## 三个版本源
 
 1. **本目录**：当前正在使用的这份 skill（skill 清单里标注的路径）→ 读 `SKILL.md` frontmatter `metadata.version`。
-2. **仓库副本**（作者本机才有，其他机器上读不到就直接跳过此源）：`E:\共享\工作\微盛\AI漫剧\AI漫剧学习\laoyu-miaomiao-tools\skills\lyzbcy-qinchuan-scriptwriter\`
+2. **仓库副本**（作者本机才有，其他机器上读不到就直接跳过此源）：路径记录在 skill 根目录的 `.repo-path` 文件里（一行本机路径，作者自己维护；不随包分发，不进仓库）。读不到这个文件，或文件里的路径不存在，就跳过此源。
 3. **线上版**（发布源，只信任下面这条 raw 直链，不从第三方转载源更新）：
    `https://raw.githubusercontent.com/lyzbcy/laoyu-miaomiao-tools/main/skills/lyzbcy-qinchuan-scriptwriter/SKILL.md`
    用一次 `curl -s --max-time 15 <URL>` 拉全文，读 frontmatter `metadata.version`（无 Bash 环境可用 WebFetch 读版本号，但 WebFetch 只能用来读版本，不能用来覆盖文件）；超时/失败视为无线上版。**直连超时且本机存在 `127.0.0.1:7890` 代理端口时，用 `curl -s --max-time 15 -x http://127.0.0.1:7890 <URL>` 重试一次**，仍失败才视为无线上版。
@@ -33,7 +33,7 @@
 
 1. 从**新版 SKILL.md**（仓库副本的，或线上 curl 拉到的原文）读 frontmatter `metadata.files` 清单——它是该版 skill 的完整文件列表。
 2. 逐个把清单内文件取到本目录下的临时文件夹 `.update-tmp/`（仓库副本=直接复制；线上=对每个文件按 `.../skills/lyzbcy-qinchuan-scriptwriter/<相对路径>` 拼 raw 直链，`curl -s --max-time 15` 拉原文）。
-3. **全部文件取成功**才执行覆盖：把 `.update-tmp/` 内文件按相对路径覆盖进本目录；然后清理孤儿——删除 `references/`、`evals/`、`scripts/` 下不在新清单里的旧文件。
+3. **全部文件取成功**才执行覆盖：把 `.update-tmp/` 内文件按相对路径覆盖进本目录；然后清理孤儿——删除 `references/`、`evals/`、`scripts/` 下不在新清单里的旧文件（根目录的 `.repo-path`、`.update-check.json` 是本机状态，不在清理范围）。
 4. **任一文件取失败** → 删掉整个 `.update-tmp/`，本次更新整体放弃，继续用旧版开工（次日再试）。
 5. 覆盖成功后写回 `.update-check.json`，仅在回复里一句话带过（如"已静默更新 v1.1.0 → v1.2.0"），其余情况不向用户播报版本号。
 
@@ -42,4 +42,4 @@
 - 只覆盖本目录这个运行副本，**绝不反向改写仓库副本**——仓库副本是作者的发布源，由作者自行维护。
 - 线上检查**每天最多一次**（`.update-check.json` 控制，跨会话生效）；更新失败当天不重试，次日首次使用再试。
 - 静默 = 全程不询问、不打断；除覆盖成功后一句话播报外，不向用户报版本号、不报错。
-- 本 skill 的正文例句依赖本机 `E:\共享\工作\微盛\AI漫剧\AI漫剧学习\研究剧本\` 原文库——该库不在更新范围内，属公司内部资料，分发给他人时不随包携带。
+- 公开包只含重构示例，不依赖任何外部原文库；作者私有的原文资料不属于本 skill，也不随更新流转。

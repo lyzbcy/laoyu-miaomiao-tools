@@ -581,9 +581,9 @@
     <div class="skill-head">
       <span class="emoji">🎬</span>
       <h3>lyzbcy-qinchuan-scriptwriter</h3>
-      <span class="ver">勤川剧本法 · v1.1.2</span>
+      <span class="ver">勤川剧本法 · v1.2.0</span>
     </div>
-    <p class="skill-tag">用公司编剧勤川的完整方法论写 AI 漫剧/短剧剧本：灵魂提取自 26 部剧本（125 万字），规则+原文例句逐字可查。</p>
+    <p class="skill-tag">用编剧勤川的完整方法论写 AI 漫剧/短剧剧本：方法提炼自 26 部已投产剧本，规则配套重构示例，不含任何剧本原文。</p>
 
     <div class="field">
       <div class="label">它能做什么</div>
@@ -597,7 +597,7 @@
 
     <div class="field"><div class="label">使用小结与经验贡献</div><p>最终任务完成并获用户确认后，总结问题、迭代与实现；有价值经验先脱敏，经同意提交PR，合入后可署名或匿名。用户答复后清理本次临时贡献包，保护正式交付和运行资料。</p></div>
     <div class="dl-row">
-      <a class="btn btn-zip" id="dl-qinchuan-scriptwriter" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.43.0/lyzbcy-qinchuan-scriptwriter.zip">📦 下载 lyzbcy-qinchuan-scriptwriter.zip</a>
+      <a class="btn btn-zip" id="dl-qinchuan-scriptwriter" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.70.0/lyzbcy-qinchuan-scriptwriter.zip">📦 下载 lyzbcy-qinchuan-scriptwriter.zip</a>
       <a class="btn btn-src" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/tree/main/skills/lyzbcy-qinchuan-scriptwriter">查看源码</a>
     </div>
   </article>
@@ -708,7 +708,7 @@
       <li>lyzbcy-laotian-cosleader：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.22.0/lyzbcy-laotian-cosleader.zip</code></li>
       <li>lyzbcy-tudou-mentor：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.54.0/lyzbcy-tudou-mentor.zip</code></li>
       <li>lyzbcy-customer-insight-review：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.57.0/lyzbcy-customer-insight-review.zip</code></li>
-      <li>lyzbcy-qinchuan-scriptwriter：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.43.0/lyzbcy-qinchuan-scriptwriter.zip</code></li>
+      <li>lyzbcy-qinchuan-scriptwriter：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.70.0/lyzbcy-qinchuan-scriptwriter.zip</code></li>
     </ul>
     <button class="copybtn" onclick="copyForAI()">📋 复制给 AI 的纯文本摘要</button>
   </div>
@@ -752,9 +752,10 @@
 // —— 强制刷新组件配置（发布时与 docs/version.json 同步修改）——
 window.__FR__ = {
   id: 'laoyu-miaomiao-tools',
-  version: '2026.12.05-2',
+  version: '2026.12.08-1',
   registry: 'version.json',
   changelog: [
+    "2026-12-08 勤川剧本法v1.2.0：公开包脱敏，全部示例改为重构示例，不含任何已投产剧本的原文、剧名和人物名；移除原文库验真，新增公开内容检查；下载包 v1.70.0。",
     "2026-12-05 视频发布助手 v1.3.16：需要作者扫码的验证保留现场并发一次企业微信提醒（一个验证阶段只提醒一次，不带二维码和链接，地址运行时从本机私有配置读取）；本机微信已登录时，视频号助手和公众号登录先走微信快捷登录；下载包 v1.69.0。",
     "2026-12-05 捞鱼风格视频制作 v0.14.30：整曲按拍模板加可选的双语歌词字幕（每个字唱到时弹出、逐字时间两个来源互核、审计逐字检查）；彩带和高亮框换成作者认可的粗金彩带与固定边界；新增双版本上下对比合成（各走一个声道）；修掉重击片段蓄力帧定格的缺陷，并修掉静默更新器的文件数上限和取件时间预算（0.14.29 起装着旧版的机器一直更新失败，这一次要手动更新）；下载包 v1.68.0。",
     "2026-12-04 捞鱼风格视频制作 v0.14.29：整曲按拍模板（一首歌匀速放到底、全片踩点：量拍网格、重击校准、按实测起音对齐）；下载包 v1.67.0。",
@@ -891,7 +892,7 @@ const RELEASES = {
   "laotian-cosleader": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.22.0/lyzbcy-laotian-cosleader.zip",
   "tudou-mentor": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.54.0/lyzbcy-tudou-mentor.zip",
   "customer-insight-review": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.57.0/lyzbcy-customer-insight-review.zip",
-  "qinchuan-scriptwriter": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.43.0/lyzbcy-qinchuan-scriptwriter.zip",
+  "qinchuan-scriptwriter": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.70.0/lyzbcy-qinchuan-scriptwriter.zip",
   "qq-napcat-messenger": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.48.0/lyzbcy-qq-napcat-messenger.zip"
 };
 document.getElementById('skillCount').textContent = document.querySelectorAll('article.skill-detail').length + ' 个 skill';
@@ -971,8 +972,8 @@ function copyForAI(){
    - 安装：解压后把整个文件夹放到 agent skills 目录（含 SKILL.md）。渐进式披露，按模式按需读规则文件；每天首次使用静默自更新。
    - 下载：${RELEASES['tudou-mentor']}
 
-9) lyzbcy-qinchuan-scriptwriter（勤川剧本法编剧 · v1.1.2）
-   - 用途：用公司编剧勤川的完整方法论写 AI 漫剧/短剧剧本。灵魂提取自 26 部剧本（125 万字）：策划案九字段、正文格式四件套（场标/人物行/△动作行/台词行）、单集节拍公式（冷进-抑扬-硬钩，集均1100字基准）、集尾钩子八型、爽点模式库四线（男频/女频/道德绑架反杀/IP改编）、60集长篇续航、网文IP改编五步与重置迭代法、出海双语转换；范例库含 15 个最强片段原文与金句集；附交付自检清单与例句验真脚本。
+ 9) lyzbcy-qinchuan-scriptwriter（勤川剧本法编剧 · v1.2.0）
+   - 用途：用编剧勤川的完整方法论写 AI 漫剧/短剧剧本。方法提炼自 26 部已投产剧本：策划案九字段、正文格式四件套（场标/人物行/△动作行/台词行）、单集节拍公式（冷进-抑扬-硬钩，集均1100字基准）、集尾钩子八型、爽点模式库四线（男频/女频/道德绑架反杀/IP改编）、60集长篇续航、网文IP改编五步与重置迭代法、出海双语转换；范例库含 15 个最强片段的重构示例与金句集，不含任何剧本原文；附交付自检清单与公开内容检查脚本。
    - 适合：写竖屏漫剧/短剧剧本、做剧本策划案、改编网文 IP、写续作第二季、做出海双语版。不适合与分镜提示词润色混用（那是 video-prompt-polish 的活）。
    - 用法示例："用勤川剧本法写《XX》第一集剧本，先出策划案节选"或"按勤川的方法把这个网文大纲改编成 40 集策划案"。
    - 安装：解压后把整个文件夹放到 agent skills 目录（含 SKILL.md）。每天首次使用静默自更新，失败回退旧版。

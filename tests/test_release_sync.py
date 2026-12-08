@@ -27,7 +27,8 @@ class ReleaseSync(unittest.TestCase):
   self.assertIn('11) lyzbcy-video-publish-assistant（多平台视频投稿 · v'+self.released+'）',self.html)
  def test_refresh_registry_and_changelog(self):
   self.assertIn("version: '"+self.registry['version']+"'",self.html)
-  self.assertIn(self.registry['changes'][0],self.html);self.assertIn('v'+self.released,self.registry['changes'][0])
+  entry=next((entry for entry in self.registry['changes'] if '视频发布助手' in entry and 'v'+self.released in entry), None)
+  self.assertIsNotNone(entry);self.assertIn(entry,self.html)
  def test_zip_matches_manifest_and_source(self):
   with zipfile.ZipFile(R/'dist/lyzbcy-video-publish-assistant.zip') as z:
    self.assertIsNone(z.testzip())

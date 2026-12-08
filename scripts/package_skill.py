@@ -50,7 +50,7 @@ ASSET_NAMES = {
 }
 
 # 打包时排除的运行时产物 / 系统杂项
-EXCLUDES = {".update-check.json", ".DS_Store", "Thumbs.db"}
+EXCLUDES = {".update-check.json", ".repo-path", ".DS_Store", "Thumbs.db"}
 
 
 def archive_bytes(rel: str, data: bytes) -> bytes:
@@ -227,6 +227,15 @@ def main() -> None:
             for rel, line, label in findings:
                 print(f"❌ {rel}:{line}: {label}")
             die("公开内容检查未通过；私密词表与历史仍需另行核查")
+    if skill_name == "lyzbcy-qinchuan-scriptwriter":
+        # 该 skill 只分发重构示例：公司标识、本机路径、剧本出处标注、原文摘录表述都不得进包
+        lint = subprocess.run(
+            [sys.executable, "-X", "utf8", str(skill_dir / "scripts" / "verify_quotes.py"), "lint"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60,
+        )
+        if lint.returncode != 0:
+            print((lint.stdout or lint.stderr).strip())
+            die("公开内容检查未通过：示例必须是重构示例")
     print(f"✓ 校验通过：{skill_name} v{version}，manifest {len(files)} 个文件齐全")
 
     if check_only:
