@@ -2,7 +2,7 @@
 name: lyzbcy-laoyu-video-production
 description: 捞鱼风格视频制作与改版，适用于生活 vlog、真人口播、知识讲解、教学和产品/软件演示。用真实素材、视听节奏、动效、配音、封面与交付复盘形成可复用的视频流程；不替代软件开发或漫剧制作。
 metadata:
-  version: 0.14.30
+  version: 0.14.31
   source: https://raw.githubusercontent.com/lyzbcy/laoyu-miaomiao-tools/main/skills/lyzbcy-laoyu-video-production/SKILL.md
 ---
 
@@ -22,5 +22,6 @@ metadata:
 - 改剪辑或同步字幕读[剪辑与时间映射](docs/editing.md)。配音、选曲或混音读[声音](docs/audio.md)，用户已选声音优先复用匹配缓存。普通中文旁白默认哈基米风格的曼波音色；`scripts/narrate.py` 是历史 Milora 适配，试用接口曾观察到下架并需月包，不代表当前可用，生成前先核实服务、音色和费用；下架或需付费即停，不自动购买、换声或部署本地模型。详见[默认中文配音](docs/audio.md#默认中文配音跨电脑)。用创作台画布/剪辑/打标或识别本机工具链版本时读[创作台](docs/creator-studio.md)，不复制旧画布副本进项目。
 - 需要教学、系列回顾或高级动效时，再选[教学样片](docs/teaching-review.md)、[系列](docs/series.md)或[镜头案例](docs/advanced-cases.md)。研究玻璃材质、参考片动效或 MEP 时读[玻璃动效与代码式剪辑](docs/reference-motion.md)。
 - 剪游戏高光、规则反转、手指互动，或 20–30 秒要卡鼓点的实况，读[游戏实况剪辑](docs/game-highlights.md)；固定 BGM 的卡点片直接套其中的按拍模板。一首歌匀速放到底、不剪歌、全片踩点的整段实况，或要给歌配双语歌词字幕（每个字唱到时弹出），读[整曲按拍剪辑](docs/song-grid.md)，直接套其中的整曲按拍模板和可选的歌词字幕；两个版本上下合成对比时用同一页的 `stereo_compare.py`，作者认可的粗金彩带和固定高亮框也见该页。
+- 剪实拍为主的生活记录、旅行或纪念片读[实拍底片与整片合成](docs/footage.md)：HLG 调色、竖屏素材、整片一个合成一条时间线；路人打码、快进、按温度调度渲染从该页进对应各页。
 - 找其他实现、案例或复盘方法时查[模块索引](docs/agent.md)。已有规则覆盖的问题修执行，单片参数留项目。
 - 每天首次使用按[静默更新](references/update.md)后台查新。
