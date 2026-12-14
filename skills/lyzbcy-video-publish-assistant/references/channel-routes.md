@@ -29,3 +29,11 @@ TikTok 的 platform 为 tiktok，identity_page 为 https://www.tiktok.com/tiktok
 ## 验收
 
 `python -m unittest discover -s tests`。2026-12-14 在已登录中文网页实测两平台上传、文案、声明、单次提交、回读的独立步骤。其余三个仅预检或核实实际页面，未验收正式提交。
+## Bluesky 和 Dailymotion
+
+使用前面的只读命令，平台名为 bluesky 或 dailymotion。账号名与当前控制权需分别核实。只处理当次选中的站点。不要提交验证码、浏览器登录态、个人队列和发布回执到公开仓库。
+
+- Bluesky 从 https://bsky.app/ 打开自己的个人资料。点击新帖文后检查邮箱确认弹窗，出现则由账号本人完成。未验证前不上传。先读作者历史，检查当前账号时长、体积和配额，不截断原片。自有产品明确开发者身份，合成内容明示。官方自动发布参考 https://atproto.com/guides/bot-tutorial 与 https://atproto.com/guides/video-handling ，需要单独授权，勿提取浏览器凭证。不得刷屏。
+- Dailymotion 从 https://www.dailymotion.com/partner 进入媒体 → 视频，等待账户路由加载。页面空白、公开接口为零均不能证明无草稿。检查上传历史和过去 24 小时的用量。用户及 Starter 参考 https://faq.dailymotion.com/hc/en-us/articles/115009030568-Upload-policies-technical-specifications ，界面多选上限和每日上限分开。原始文件选择即可能产生私密草稿。
+- 单片操作先登记指纹。上传 100% 后等待媒体处理完成，列表暂时少一条时用独立管理页查原片名和时长。填写标题及说明，语言搜索 Chi 选 Chinese，核对儿童、敏感、付费合作和 AI 开关 stream_altered_with_ai。付费合作按实际报酬判定。核对可见度，记录尝试后仅点一次保存。核对「视频已发布」、管理页详情 ID，再用公开查询校验作者、标题、时长及状态。无回执只查，不重传。
+- 公开查询不需要浏览器或密钥。使用 python scripts/public_video_check.py dailymotion 账号ID 或 python scripts/public_video_check.py bluesky 帐号域名 。仅最近一页，未列出时不推断删除或可重发。公开元数据不代表各地都能播放。

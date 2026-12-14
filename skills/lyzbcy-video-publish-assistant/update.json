@@ -1,10 +1,10 @@
 {
   "name": "lyzbcy-video-publish-assistant",
-  "version": "1.3.18",
+  "version": "1.3.19",
   "sha256": {
-    "CHANGELOG.md": "c5f09d868bfdb4b5ee137f0c60bff0c3e74cc4da368871aa277c58cc996ac8ec",
+    "CHANGELOG.md": "cb161fddb4ddfb31da446ab6d704dcbbc64d9ba1110f2962371f753c90e382bd",
     "CONTRIBUTORS.md": "06de7568fa8aa5263f3ea1c56d9ff133cdfbfe8c71274cf851228573df0b7630",
-    "SKILL.md": "d99ca684a138e2ed95ca367271b724d9541341857a375e05e89c1ffaf846c54a",
+    "SKILL.md": "d54e48ef9e9f47847abf2104bbb54673c1e4a809023d1243bb4bf7cfa7fbc9a1",
     "references/automation.md": "a1f0100d67a176779622b6ecbc244195b25f433dcfdc906db8fb18ff6db0792d",
     "references/closeout.md": "b66c11a89a4941d8c4522cb90e7c62958022c7487c28de0acf358d2f2db39ba5",
     "references/expansion.md": "a652d4ffa424638f374d89e8b717b93cc48e738941ee5f9029786cdfc7a93f1d",
@@ -47,8 +47,9 @@
     "tests/test_wechat_confirmation.py": "c8f7b494c03bacef2fe234422e71a0a7635561b9252a63230a1f35219f3b6fdc",
     "tests/test_x_readback.py": "7af488834457a20ae6baf6337cd4725fa6c1581232e241772e4f2ae7e9458d9f",
     "tests/test_youtube_recovery.py": "583567c08bd4db790e03f4568ee407402039f89af4d9bbb06bbc2ca9b4a88144",
-    "references/channel-routes.md": "939cbc442e4fc6ed763996de2356ccc8167696ac90429dd77e1604fa0c0a9d61",
-    "scripts/channel_routes.py": "0575812f7613784f0c48448c2ae834c578a3b3f7e58f9d00ae2108a845489daa",
-    "tests/test_channel_routes.py": "38b86069785585767a41c0b33a8309449ef61ed714f4d17975314e058bedbcc7"
+    "references/channel-routes.md": "1acacca7b1415d390bca239595d76ea5326fc5a22054757dc94f4ca9c01d4b5f",
+    "scripts/channel_routes.py": "641a5bae81b70e9499c125906bbaf6aac9bc61f1df798695b775620f371764dd",
+    "tests/test_channel_routes.py": "dc1fa49aa067d761703fd036f5d208ab4142801e0cddb027e84e2f0847ebd56c",
+    "scripts/public_video_check.py": "1dee1eec0b3793e27002b786ecc2fab02666aa13db308d4a25e94f8ce147b280"
   }
 }

@@ -8,6 +8,30 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from channel_routes import check_plan, route, classify, receipts, claim, UIError
 
 class ChannelTest(unittest.TestCase):
+    def test_dailymotion_visibility(self):
+        from public_video_check import videos
+        x=dict(id='x1',owner='x2',private=False,published=True,status='published',title='clip',duration=15)
+        items=[x,dict(x,private=True),dict(x,owner='x3'),dict(x,status='processing'),dict(x,published=False)]
+        self.assertEqual([v['id'] for v in videos('dailymotion','x2',lambda *a,**kw:dict(list=items))],['x1'])
+    def test_bluesky_own_video(self):
+        from public_video_check import videos
+        actor={'handle':'a.test','did':'did:plc:abc'}
+        x={'author':actor,'record':{'text':'clip'},'uri':'at://did:plc:abc/app.bsky.feed.post/abc123','embed':{'$type':'app.bsky.embed.video#view'}}
+        def fetch(url,**kw):
+            if 'getProfile' in url:return actor
+            return dict(feed=[dict(post=p) for p in [x,x,dict(x,embed={}),dict(x,author={'did':'other'})]])
+        self.assertEqual([r['id'] for r in videos('bluesky','a.test',fetch)],['abc123'])
+    def test_studio_drafts_and_quota(self):
+        for t,v in [('视频已发布','check:studio-receipt'),('草稿/私密 正在上传 100%','hold:inspect-existing'),('已达到上传限制','hold:quota-or-failure'),('选择视频','check:picker')]:
+            self.assertEqual(classify('dailymotion',t),v)
+        self.assertEqual(route('dailymotion','https://www.dailymotion.com/partner/x123/media/video?upload=true'),'/partner/x123/media/video')
+        with self.assertRaises(UIError):route('dailymotion','https://www.dailymotion.com/partner/x123/settings')
+    def test_profile_verification(self):
+        self.assertEqual(classify('bluesky','编辑个人资料 已发送电子邮件！'),'hold:email')
+        self.assertEqual(route('bluesky','https://bsky.app/profile/test.bsky.social'),'/profile/test.bsky.social')
+        with self.assertRaises(UIError):route('bluesky','https://bsky.app.invalid/profile/test.bsky.social')
+        for p in ('dailymotion','bluesky'):
+            with self.assertRaises(UIError):check_plan(p,{'platform':p,'allow_prepare':True})
     def test_different_origins(self):
         for url in ['http://www.zhihu.com/creator','https://www.zhihu.com.evil.org/creator','https://www.zhihu.com/editor']:
             with self.assertRaises(UIError):route('zhihu',url)

@@ -9,6 +9,8 @@ from urllib.parse import urlsplit
 from browser import Browser, UIError
 
 ROUTES = {
+    'bluesky': ('bsky.app', ('/', '/profile/')),
+    'dailymotion': ('www.dailymotion.com', ('/partner','/partner/')),
     'csdn': ('mp.csdn.net', ('/', '/mp_others/creation/videoUpload', '/mp_others/creation/videoEditorial', '/mp_others/manage/video')),
     'zhihu': ('www.zhihu.com', ('/upload-video', '/creator', '/creator/manage/creation/zvideo')),
     'tiktok': ('www.tiktok.com', ('/tiktokstudio/upload', '/tiktokstudio/content', '/tiktokstudio')),
@@ -29,10 +31,30 @@ def route(platform, url):
         raise UIError('Unexpected origin')
     if u.path not in paths and not any(p != '/' and p.endswith('/') and u.path.startswith(p) for p in paths):
         raise UIError('Unexpected creator route')
+    if platform=='dailymotion' and not re.fullmatch(r'/partner(?:/x[a-z0-9]+/media/video(?:/details/x[a-z0-9]+)?)?',u.path):
+        raise UIError('Unexpected Studio screen')
+    if platform=='bluesky' and not re.fullmatch(r'/|/profile/[a-zA-Z0-9.:-]+(?:/post/[a-z0-9]+)?',u.path):
+        raise UIError('Unexpected profile')
     return u.path
 
 
 def classify(p, text):
+    if p=='bluesky':
+        if any(v in text for v in ('验证你的电子邮箱','已发送电子邮件','验证流程','Verify your email','Confirm your email')):
+            return 'hold:email'
+        if '编辑个人资料' in text or 'Edit Profile' in text:
+            return 'check:own-profile'
+        return 'inspect'
+    if p=='dailymotion':
+        if any(x in text for x in ('达到上传','上传限制','已达到','上传失败','upload limit','Upload failed')):
+            return 'hold:quota-or-failure'
+        if '视频已发布' in text:
+            return 'check:studio-receipt'
+        if '草稿/私密' in text or '正在上传' in text or '发布视频' in text:
+            return 'hold:inspect-existing'
+        if '选择视频' in text:
+            return 'check:picker'
+        return 'check:library' if '添加视频' in text else 'inspect'
     if p == 'csdn':
         if '上传成功' in text:
             return 'check:technical-noncommercial-only'
@@ -107,6 +129,10 @@ def inspect(b, tab, p):
     out = {'platform':p, 'state':classify(p,text), 'account_verified':False}
     if path in ('/creator/manage/creation/zvideo','/tiktokstudio/content'):
         out['receipts'] = receipts(p,b.js(ROWS))
+    if p=='dailymotion' and path.endswith('/media/video'):
+        out['studio_ids']=sorted({link.split('/')[-1] for link in b.js(
+            """[...document.links].map(a=>a.pathname).slice(0,500)""")
+            if re.fullmatch(re.escape(path)+r'/details/x[a-z0-9]+',link)})
     if p=='csdn' and path=='/mp_others/manage/video':
         out['videos']=b.js("""[...document.querySelectorAll('.VideolistItem')].map(r=>{
          const s=r.innerText.split('\\n').map(v=>v.trim()).filter(Boolean);
