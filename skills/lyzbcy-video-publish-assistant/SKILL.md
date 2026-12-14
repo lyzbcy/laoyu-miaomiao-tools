@@ -2,11 +2,13 @@
 name: lyzbcy-video-publish-assistant
 description: 在已登录浏览器中准备抖音、B站、小红书和YouTube投稿，以红黄绿门禁恢复上传、核对封面和文案，按本次授权保存草稿或正式发布。
 metadata:
-  version: 1.3.16
+  version: 1.3.17
   source: https://raw.githubusercontent.com/lyzbcy/laoyu-miaomiao-tools/main/skills/lyzbcy-video-publish-assistant/SKILL.md
 ---
 
 # 多平台投稿
+
+知乎、TikTok 单条准备与回读，以及网易号、掘金、Product Hunt 入口预检见 [扩展平台操作](references/channel-routes.md)。扩展模块不自动提交。
 
 优先运行已有脚本和账号已授权、已核验的接口。上传、排期、回读分别选可用入口。有既有回执先查原对象，只有缺口才打开发布器。稳定步骤随脚本、验证和最短调用示例一起回流。
 
