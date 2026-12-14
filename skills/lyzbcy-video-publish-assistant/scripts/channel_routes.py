@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 from browser import Browser, UIError
 
 ROUTES = {
+    'csdn': ('mp.csdn.net', ('/', '/mp_others/creation/videoUpload', '/mp_others/creation/videoEditorial', '/mp_others/manage/video')),
     'zhihu': ('www.zhihu.com', ('/upload-video', '/creator', '/creator/manage/creation/zvideo')),
     'tiktok': ('www.tiktok.com', ('/tiktokstudio/upload', '/tiktokstudio/content', '/tiktokstudio')),
     'netease': ('mp.163.com', ('/',)),
@@ -32,6 +33,12 @@ def route(platform, url):
 
 
 def classify(p, text):
+    if p == 'csdn':
+        if '上传成功' in text:
+            return 'check:technical-noncommercial-only'
+        if '视频上传规范' in text:
+            return 'hold:exclude-advertising'
+        return 'inspect'
     if p == 'netease':
         if '审核中' in text or re.search(r'已发布\s*\d+\s*/\s*0(?!\d)', text):
             return 'hold:review-or-no-quota'
@@ -100,6 +107,13 @@ def inspect(b, tab, p):
     out = {'platform':p, 'state':classify(p,text), 'account_verified':False}
     if path in ('/creator/manage/creation/zvideo','/tiktokstudio/content'):
         out['receipts'] = receipts(p,b.js(ROWS))
+    if p=='csdn' and path=='/mp_others/manage/video':
+        out['videos']=b.js("""[...document.querySelectorAll('.VideolistItem')].map(r=>{
+         const s=r.innerText.split('\\n').map(v=>v.trim()).filter(Boolean);
+         const state=s.find(v=>['审核','审核中','公开','未通过','已发布'].includes(v))||'check';
+         return {title:r.querySelector('.item-h3')?.innerText,state,
+                 date:s.find(v=>/^\\d{4}-/.test(v))||null};
+         }).slice(0,50)""")
     return out
 
 

@@ -8,6 +8,12 @@
 - 掘金 https://juejin.cn/creator/home 及文章管理页按文章处理。仅提供预检，转技术文章需与任务范围一致。
 - Product Hunt 只检查已存在的 /posts/.../edit 页，处理一个产品一次发布。未经选定具体产品、权益和发布日期，不创建重复草稿、代写公开承诺或启动发布。进入 /posts/new 有新建草稿副作用。
 
+- CSDN 仅技术内容。先读[视频上传规范](https://blogdev.blog.csdn.net/article/details/105991555)，拒绝广告、销售及软件推广稿。https://mp.csdn.net/mp_others/creation/videoUpload 选片后会进入 videoEditorial。标题上限 30、简介上限 150、标签最多 3 个，切换焦点复核校验信息。实测无单独 AI 选项，简介明示。管理页 https://mp.csdn.net/mp_others/manage/video 按标题和时间读取，审核状态不能当公开。只读命令使用 csdn，禁止调用程序化投稿步骤。
+
+## 选型顺序
+
+优先核对官方允许的自动视频上传、发布权限和账号资格，其次核对活跃、维护及长期可用性，再看目标人群和同题竞争。MCP、网页可用、官方视频发布 API 是三种不同能力，未获官方许可的网页辅助不能宣称无人值守或保证免限流。
+
 ## 调用
 
 只读检查已打开的页面，例如 `python scripts/channel_routes.py tiktok --tab TAB_ID --session SESSION`。输出 account_verified=false，需单独核实。列表仅提取当前屏幕已加载的链接；listed 是后台列出，everyone 是创作者页所有人。页码、账号、受众和独立访客访问分别判断。

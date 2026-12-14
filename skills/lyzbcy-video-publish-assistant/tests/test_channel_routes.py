@@ -26,6 +26,11 @@ class ChannelTest(unittest.TestCase):
         url='https://www.zhihu.com/pin/2021'
         self.assertEqual(receipts('zhihu',[dict(url=url,line='审核中 发布于刚刚')]),{url:'review'})
         self.assertFalse(receipts('zhihu',[dict(url=url,line='')]))
+    def test_csdn_noncommercial(self):
+        self.assertEqual(classify('csdn','视频上传规范。'),'hold:exclude-advertising')
+        self.assertEqual(classify('csdn','上传成功'),'check:technical-noncommercial-only')
+        self.assertEqual(route('csdn','https://mp.csdn.net/mp_others/manage/video'),'/mp_others/manage/video')
+        with self.assertRaises(UIError):check_plan('csdn',{})
     def test_fail_closed(self):
         with tempfile.TemporaryDirectory() as d:
             f=Path(d)/'v.mp4'
