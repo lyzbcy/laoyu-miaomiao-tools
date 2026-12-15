@@ -36,11 +36,19 @@ class OrdinaryTags(unittest.TestCase):
 
 
 class CoverControls(unittest.TestCase):
-    def make(self,entries,item=None):
+    def make(self,entries,item=None,active='设置横封面'):
         # Publisher.__init__ always sets item from the manifest's platform entry; __new__ bypasses it, so supply it here.
         p=object.__new__(Publisher);p.p='douyin';p.m={'covers':{'4:3':'landscape','3:4':'portrait'}}
         p.cfg={'cover_entries':'.cover'};p.j={};p.item=item or {};p.b=Mock();p.local=Mock(side_effect=lambda x:x);p.evidence=Mock()
-        p.b.js.side_effect=lambda code:entries if 'JSON.stringify([...document.querySelectorAll' in code else True
+        def page(code):
+            if 'JSON.stringify([...document.querySelectorAll' in code:return entries
+            if 'step-active' in code:return active
+            return True
+        def click(role,name):
+            nonlocal active
+            if name in ('设置竖封面','设置横封面'):active=name
+        p.b.js.side_effect=page
+        p.b.semantic.side_effect=click
         p.b.wait.side_effect=lambda fn,**kw:fn()
         p.b.cover_state.side_effect=['before-horizontal','after-horizontal','before-portrait','after-portrait']
         return p
@@ -49,7 +57,7 @@ class CoverControls(unittest.TestCase):
         return patch('publish.dimensions',side_effect=lambda path:sizes[Path(path).name]),patch('publish.digest',return_value='0'*64)
 
     def test_initial_horizontal_canvas_does_not_require_a_same_named_button(self):
-        p=self.make([{'x':1,'y':2}]);dimension,digest=self.structural(p,{'landscape':(400,300),'portrait':(300,400)})
+        p=self.make([{'x':1,'y':2,'hit':True}]);dimension,digest=self.structural(p,{'landscape':(400,300),'portrait':(300,400)})
         with dimension,digest:result=p.covers()
         # A prepared cover whose ratio matches passes by structure; no visual review is requested.
         self.assertEqual(result,{'status':'set','visual_review':'passed','verification':'prepared_ratio_and_observed_ui_change'})
@@ -59,16 +67,34 @@ class CoverControls(unittest.TestCase):
         self.assertEqual(p.j['cover_visual_review'],'passed')
 
     def test_requested_visual_review_stays_pending(self):
-        p=self.make([{'x':1,'y':2}],{'cover_visual_required':True})
+        p=self.make([{'x':1,'y':2,'hit':True}],{'cover_visual_required':True})
         self.assertEqual(p.covers()['visual_review'],'pending')
         self.assertEqual(p.j['cover_visual_review'],'pending')
 
     def test_mismatched_prepared_cover_ratio_stops(self):
-        p=self.make([{'x':1,'y':2}]);dimension,digest=self.structural(p,{'landscape':(400,400),'portrait':(400,400)})
+        p=self.make([{'x':1,'y':2,'hit':True}]);dimension,digest=self.structural(p,{'landscape':(400,400),'portrait':(400,400)})
         with dimension,digest,self.assertRaises(UIError):p.covers()
 
+    def test_obstructed_entry_stops_before_click(self):
+        p=self.make([{'x':1,'y':2,'hit':False}])
+        with self.assertRaises(UIError):p.covers()
+        p.b.point.assert_not_called()
+        p.b.fill_cover.assert_not_called()
+
+    def test_vertical_editor_uploads_portrait_first(self):
+        p=self.make([{'x':1,'y':2,'hit':True}],active='设置竖封面')
+        dimension,digest=self.structural(p,{'landscape':(400,300),'portrait':(300,400)})
+        with dimension,digest:p.covers()
+        self.assertEqual([a.args[-1] for a in p.b.fill_cover.call_args_list],['portrait','landscape'])
+        p.b.semantic.assert_any_call('button','设置横封面')
+
+    def test_unknown_active_ratio_stops_before_upload(self):
+        p=self.make([{'x':1,'y':2,'hit':True}],active='')
+        with self.assertRaises(UIError):p.covers()
+        p.b.fill_cover.assert_not_called()
+
     def test_ambiguous_cover_entry_stops_without_click(self):
-        p=self.make([{'x':1,'y':2}]*3)
+        p=self.make([{'x':1,'y':2,'hit':True}]*3)
         with self.assertRaises(UIError):p.covers()
         p.b.point.assert_not_called();p.b.fill_cover.assert_not_called()
 

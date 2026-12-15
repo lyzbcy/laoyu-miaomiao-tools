@@ -1,6 +1,7 @@
 """Browser UI primitives. Python stdlib + installed curl; no browser/model download."""
 from pathlib import Path
-import base64,hashlib,json,os,subprocess,tempfile,time,ipaddress
+import base64,hashlib,json,os,subprocess,tempfile,time,ipaddress,sys
+from contextlib import contextmanager
 from urllib.parse import urlparse
 
 class UIError(RuntimeError): pass
@@ -8,6 +9,59 @@ class UIError(RuntimeError): pass
 class Browser:
     def __init__(self, session, endpoint='http://127.0.0.1:10086', timeout=45):
         self.session,self.endpoint,self.timeout=session,endpoint.rstrip('/'),timeout
+        self._pin=None
+        self._verified=False
+
+    def pin_owned(self, tab_id, work_id):
+        """Only the coordinator opens tabs. Pin before even the first page read."""
+        if type(tab_id) is not int or tab_id<=0 or not isinstance(work_id,str) or not work_id.strip():
+            raise UIError('Missing tab or work ID')
+        target=(self.session, work_id, tab_id)
+        if self._pin and self._pin!=target:
+            raise UIError('Browser already pinned')
+        self._pin=target
+        self.assert_owned()
+        return self
+
+    def assert_owned(self):
+        if not self._pin or self.session!=self._pin[0]:
+            raise UIError('No task binding')
+        _, work, tab=self._pin
+        self._verified=False
+        inventory=self.send('list_tabs')
+        rows=[x for x in inventory.get('tabs',[]) if x.get('tabId')==tab and x.get('borrowed') is False]
+        if len(rows)!=1 or inventory.get('workId')!=work:
+            raise UIError('Stale work, borrowed or missing page')
+        # Inventory can retain disconnected pages. Probe the exact target
+        # without changing the session cursor or attaching a different page.
+        self._verified=True
+        try:
+            observed=self.js('location.hostname')
+            expected=urlparse(rows[0].get('url','')).hostname
+            if not expected or observed!=expected:
+                raise UIError('Tab moved or detached')
+        except BaseException:
+            self._verified=False
+            raise
+        return rows[0]
+
+    @contextmanager
+    def task_view(self):
+        """Temporarily repair a zero-size background page, never a user's page."""
+        self.assert_owned()
+        restored=False
+        try:
+            self.focus()
+            if self.js('JSON.stringify([innerWidth,innerHeight])')==[0,0]:
+                restored=True
+                self.cdp('Emulation.setDeviceMetricsOverride',width=1400,height=900,deviceScaleFactor=1,mobile=False)
+                self.wait(lambda:self.js('innerWidth>=1000&&innerHeight>500'),timeout=8)
+            yield self
+        finally:
+            try:
+                if restored:self.cdp('Emulation.clearDeviceMetricsOverride')
+            finally:
+                self.focus(False)
 
     def curl(self,*args):
         # Per-request bypass only: never alter the process or remote-host proxy.
@@ -29,6 +83,18 @@ class Browser:
         return {'bridge':'ready','extension_connected':True,'tabs':tabs,'account_verified':False}
 
     def send(self,action,args=None):
+        if self._pin:
+            session,_,tab=self._pin
+            args=dict(args or {})
+            if self.session!=session or args.get('tabId',tab)!=tab or args.get('newTab'):
+                raise UIError('Cross-tab operation refused')
+            if action not in ('list_tabs','list_browser_tabs'):
+                if not self._verified:
+                    raise UIError('Page binding not verified')
+                if action not in ('attach_tab','evaluate','cdp','snapshot','click','mouse_click','screenshot',
+                                  'upload','navigate','scroll','type','press_key','get_text','wait_for','fill','send_keys'):
+                    raise UIError('Worker cannot change tab ownership')
+                args['tabId']=tab
         fd,path=tempfile.mkstemp(prefix='video-publish-',suffix='.json')
         try:
             with os.fdopen(fd,'w',encoding='utf-8') as f:
@@ -60,22 +126,34 @@ class Browser:
 
     def point(self,x,y):
         self.focus()
+        self._dispatch_point(x,y)
+
+    def _dispatch_point(self,x,y):
         for t in ['mouseMoved','mousePressed','mouseReleased']:
             self.cdp('Input.dispatchMouseEvent',type=t,x=x,y=y,**({'button':'left','clickCount':1} if t!='mouseMoved' else {}))
 
     def target(self,selector=None,text=None,scope='body'):
         # Exact matching excludes editor content and preview copies. Prefer buttons/labels.
-        code='''(()=>{const cfg=CFG;const root=document.querySelector(cfg.scope);if(!root)throw Error('Scope missing');let es=cfg.selector?[...root.querySelectorAll(cfg.selector)]:[...root.querySelectorAll('button,[role=button],[role=option],label,a,span,div,ytcp-button,tp-yt-paper-radio-button,yt-formatted-string')].filter(e=>e.innerText?.trim()===cfg.text&&!e.closest('[contenteditable=true]'));es=es.filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'});if(!cfg.selector){es=es.filter(e=>!es.some(other=>other!==e&&e.contains(other)));}if(es.length!==1)throw Error('Ambiguous/missing UI target '+JSON.stringify({cfg,count:es.length}));const e=es[0];e.scrollIntoView({block:'center',behavior:'instant'});const r=e.getBoundingClientRect();return JSON.stringify({x:r.x+r.width/2,y:r.y+r.height/2,tag:e.tagName,text:(e.innerText||e.getAttribute('aria-label')||'').trim(),disabled:e.disabled||e.getAttribute('aria-disabled')==='true'})})()'''.replace('CFG',json.dumps(dict(selector=selector,text=text,scope=scope),ensure_ascii=False))
+        code='''(()=>{const cfg=CFG;const root=document.querySelector(cfg.scope);if(!root)throw Error('Scope missing');let es=cfg.selector?[...root.querySelectorAll(cfg.selector)]:[...root.querySelectorAll('button,[role=button],[role=option],[role=menuitem],[role=menuitemradio],li,label,a,span,div,ytcp-button,tp-yt-paper-radio-button,yt-formatted-string')].filter(e=>e.innerText?.trim()===cfg.text&&!e.closest('[contenteditable=true]'));es=es.filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'});if(!cfg.selector){es=es.filter(e=>!es.some(other=>other!==e&&e.contains(other)));}if(es.length!==1)throw Error('Ambiguous/missing UI target '+JSON.stringify({cfg,count:es.length}));const e=es[0];e.scrollIntoView({block:'center',behavior:'instant'});const r=e.getBoundingClientRect();return JSON.stringify({x:r.x+r.width/2,y:r.y+r.height/2,tag:e.tagName,text:(e.innerText||e.getAttribute('aria-label')||'').trim(),disabled:e.disabled||e.getAttribute('aria-disabled')==='true'})})()'''.replace('CFG',json.dumps(dict(selector=selector,text=text,scope=scope),ensure_ascii=False))
         result=self.js(code)
         # A scroll can settle asynchronously. Re-measure at click time.
         return result
+
+    def wait_target(self,selector=None,text=None,scope='body',timeout=8):
+        """Wait for a unique rendered control, rather than body text."""
+        def ready():
+            try:return self.target(selector,text,scope)
+            except UIError as exc:
+                if 'Ambiguous/missing UI target' in str(exc) and '"count":0' in str(exc).replace(chr(92)+chr(34),chr(34)):return None
+                raise
+        return self.wait(ready,timeout=timeout)
 
     def tap(self,selector=None,text=None,scope='body'):
         self.focus() # Focus emulation can change layout; measure after it is enabled.
         d=self.target(selector,text,scope)
         if d['text'] in ['发布','立即投稿','提交审核','确认发布','Publish','Schedule','定时发布']:raise UIError('Final publication is outside this draft-only script')
         if d['disabled']:raise UIError('UI target disabled')
-        self.point(d['x'],d['y']);return d
+        self._dispatch_point(d['x'],d['y']);return d
 
     def semantic(self,role,name,allow_final=False,scope=None,video_id=None):
         """Use a current accessibility ref for ordinary tabs/buttons.
@@ -105,6 +183,7 @@ class Browser:
 
     def key(self,key,modifiers=0):
         num={'Enter':13,'Escape':27,'Backspace':8,'a':65}[key]
+        if sys.platform=='darwin' and key=='a' and modifiers==2:modifiers=4
         for t in ['keyDown','keyUp']:self.cdp('Input.dispatchKeyEvent',type=t,key=key,code='KeyA' if key=='a' else key,windowsVirtualKeyCode=num,modifiers=modifiers)
 
     def insert(self,text):self.cdp('Input.insertText',text=text)

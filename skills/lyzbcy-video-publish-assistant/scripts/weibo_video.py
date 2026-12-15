@@ -118,9 +118,9 @@ def publish(browser, row, directory, *, account, uid, duration):
     receipt.update(submission_attempted=True, attempted_at=now(), status='submission_pending_readback',
                    ai_declaration='内容由AI生成')
     save(path, receipt)
-    browser.js("""(()=>{const c=%s;const a=[...c.querySelectorAll('button')].filter(
+    browser.js("""(()=>{const c=COMPOSER_CARD;const a=[...c.querySelectorAll('button')].filter(
       e=>e.innerText.trim()==='发送'&&e.getClientRects().length&&!e.disabled);
-      if(a.length!==1)throw Error('Send button missing or ambiguous');a[0].click();return true})()""" % CARD)
+      if(a.length!==1)throw Error('Send button missing or ambiguous');a[0].click();return true})()""".replace('COMPOSER_CARD', CARD))
     post = browser.wait(lambda: find_post(browser, description, uid, duration), timeout=100, interval=1)
     record_verified(path, receipt, post)
     if draft.exists() and not browser.js("document.querySelector('textarea[placeholder]').value"):

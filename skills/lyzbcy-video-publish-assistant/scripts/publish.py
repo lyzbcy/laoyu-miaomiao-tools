@@ -5,6 +5,7 @@ import argparse,datetime,json,re,shutil,sys,time
 from browser import Browser,UIError,digest
 from prepare_upload import check,dimensions
 from youtube import YouTubeDraft
+from fast_publish import ensure_collection,check_channel,wait_for_douyin_row
 from publication_registry import record as record_publication
 from gates import light,normalized,publication_signal,review_fingerprint,authorize,activity_plan,validate_context,description_matches
 from bilibili import BilibiliTopics
@@ -55,7 +56,11 @@ class Publisher:
     def select(self):
         # A task may inspect another tab on the same host. Never pick a draft by hostname alone.
         if self.j.get('tab_id'):
+            if self.j.get('work_id'):
+                self.b.pin_owned(self.j['tab_id'],self.j['work_id'])
             result=self.b.send('attach_tab',{'tabId':self.j['tab_id']})
+            if self.j.get('work_id') and result.get('tabId')!=self.j['tab_id']:
+                raise UIError('Changed task tab, do not upload')
         else:
             result=self.b.select(self.cfg['url']);self.j['tab_id']=result['tabId'];self.persist()
         from urllib.parse import urlparse
@@ -132,7 +137,10 @@ class Publisher:
         self.j['cover_review_evidence']={'method':'prepared_ratio_and_observed_ui_change','assets':proof,'screenshot_required':False,'visually_reviewed':False}
         return {'status':'set','visual_review':'passed','verification':'prepared_ratio_and_observed_ui_change'}
 
-    def upload(self):
+    def upload(self, *, staged=False):
+        check_channel(self)
+        if staged and (self.j.get('submission_attempted') or self.j.get('upload_attempted')):
+            raise UIError('Inspect original upload; never retry automatically')
         if self.shown(self.cfg['title']):
             current=self.b.js('(()=>{const e=document.querySelector('+json.dumps(self.cfg['title'])+');return e.value||e.innerText})()')
             stem=self.local(self.m['video']).stem
@@ -146,6 +154,7 @@ class Publisher:
         self.b.wait(lambda:self.b.js('document.querySelectorAll('+json.dumps(self.cfg['video_input'])+').length===1'),timeout=15)
         self.j['upload_attempted']=True;self.persist() # Before mutation: an uncertain response must not cause a duplicate.
         self.b.upload(self.cfg['video_input'],self.local(self.m['video']))
+        if staged:return {'status':'processing_pending','reason':'file_selected_not_verified'}
         try:self.b.wait(lambda:self.shown(self.cfg['title']),timeout=35)
         except UIError:raise UIError('File selected; upload/editor not yet confirmed. Run inspect, do not re-upload')
         return {'status':'editor_open','completion_requires_page_readback':True}
@@ -196,9 +205,15 @@ class Publisher:
                 self.b.tap(selector='.cover > .default')
                 self.b.wait(lambda:'编辑封面' in self.body(),timeout=6);self.tap('编辑封面')
             self.b.wait(lambda:self.b.js("document.querySelector("+json.dumps(self.cfg['cover_input'])+")!==null"))
+            preview="(()=>{const i=document.querySelector('.uploaded-thumbnail-img');return i&&i.complete&&i.naturalHeight>0&&Math.abs(i.naturalWidth/i.naturalHeight-.75)<.01?i.currentSrc:null})()"
+            previous=self.b.js(preview)
             before=self.b.cover_state();self.b.fill_cover(self.cfg['cover_input'],self.local(covers['3:4']))
-            self.b.wait(lambda:self.b.cover_state()!=before,timeout=12)
-            self.tap('裁剪');self.tap('3:4');self.evidence('cover-3x4');self.tap('完成')
+            def changed():
+                thumbnail=self.b.js(preview)
+                if thumbnail and thumbnail!=previous:return 'portrait'
+                if not thumbnail and self.b.cover_state()!=before:return 'crop'
+            if self.b.wait(changed,timeout=20)=='crop':self.tap('裁剪');self.tap('3:4')
+            self.evidence('cover-3x4');self.tap('完成')
         elif self.p=='bilibili':
             if self.shown('.cover .cover-img'):self.b.tap(selector='.cover .cover-img')
             else:self.tap('添加封面')
@@ -210,13 +225,23 @@ class Publisher:
                 self.b.wait(lambda:self.b.cover_state()!=before,timeout=12);self.evidence('cover-'+ratio.replace(':','x'))
             self.tap('完成')
         else:
-            es=self.b.js("JSON.stringify([...document.querySelectorAll("+json.dumps(self.cfg['cover_entries'])+")].map(e=>{const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}}))")
-            if len(es) not in (1,2):raise UIError('Cover entry missing or ambiguous; inspect changed UI')
+            selector=json.dumps(self.cfg['cover_entries'])
+            self.b.js("document.querySelector("+selector+")?.scrollIntoView({block:'center',behavior:'instant'});true")
+            es=self.b.js("JSON.stringify([...document.querySelectorAll("+selector+")].filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,hit:e.contains(document.elementFromPoint(x,y))}}))")
+            if len(es) not in (1,2) or not es[0]['hit']:raise UIError('Cover missing, ambiguous or obstructed')
             self.b.point(es[0]['x'],es[0]['y']);self.b.wait(lambda:self.b.js("!!document.querySelector('[role=dialog] canvas')"))
             # The main cover editor's upload input is distinct from AI reference-image inputs.
-            for ratio,label in [('4:3','设置横封面'),('3:4','设置竖封面')]:
-                # The vertical tab and footer can share text. Prefer the real button.
-                if ratio=='3:4':self.b.semantic('button',label) # Initial horizontal canvas is already active.
+            # The editor opens either vertical or horizontal depending on the current UI release.
+            # Read the actual active step; upload the matching ratio before switching.
+            active_step="([...document.querySelectorAll('div[class*=step-active]')].find(e=>e.getClientRects().length)?.innerText||'').trim()"
+            first=self.b.js(active_step)
+            pairs=[('3:4','设置竖封面'),('4:3','设置横封面')]
+            if first=='设置横封面':pairs.reverse()
+            elif first!='设置竖封面':raise UIError('Cover editor active ratio not identified')
+            for ratio,label in pairs:
+                if self.b.js(active_step)!=label:
+                    self.b.semantic('button',label)
+                    self.b.wait(lambda:self.b.js(active_step)==label,timeout=8)
                 # Both ratio editors may remain mounted. Match the upload area's visible parent,
                 # not its input visibility; inputs themselves are intentionally hidden.
                 if self.cfg.get('cover_input'):sel=self.cfg['cover_input']
@@ -234,9 +259,14 @@ class Publisher:
         elif self.p=='bilibili':
             sel=self.cfg['declaration_input']
             if self.b.js('document.querySelector('+json.dumps(sel)+').value')!=self.cfg['declaration']:
-                self.b.tap(selector=sel)
-                self.b.wait(lambda:self.cfg['declaration'] in self.body(),timeout=8)
-                self.tap(self.cfg['declaration'])
+                target=self.one_visible(sel)
+                if not self.b.js("(()=>{const e=document.querySelector("+json.dumps(target)+");if(!e||e.disabled)return false;e.click();return true})()"):
+                    raise UIError('Declaration input disabled')
+                # Poll for readiness only; a delayed response must not toggle twice.
+                options="[...document.querySelectorAll('li.bcc-option')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility==='visible'&&e.innerText.trim()==="+json.dumps(self.cfg['declaration'])+")"
+                self.b.wait(lambda:self.b.js(options+".length===1"),timeout=8)
+                if not self.b.js("(()=>{const a="+options+";if(a.length!==1||a[0].matches('[aria-disabled=true],.disabled'))return false;a[0].click();return true})()"):
+                    raise UIError('Declaration changed; inspect current UI')
                 self.b.wait(lambda:self.b.js('document.querySelector('+json.dumps(sel)+').value')==self.cfg['declaration'],timeout=8)
         elif self.p=='xiaohongshu':
             if self.cfg['declaration'] not in self.body():self.tap('添加内容类型声明');self.tap(self.cfg['declaration'])
@@ -252,6 +282,8 @@ class Publisher:
         return self.evidence('declaration')
 
     def settings(self):
+        selected=ensure_collection(self,edit=True)
+        if selected:self.j['collection']=selected
         if self.p!='youtube':return {'status':'preserve_existing_settings','instruction':'Inspect category in final readback; select an appropriate leaf in the live UI if required'}
         YouTubeDraft(self).ensure_advanced()
         category=self.item.get('category')
@@ -272,6 +304,19 @@ class Publisher:
         return self.evidence('settings')
 
     def save(self):
+        # The title/form can become available while the media is still transmitting.
+        # Do not click a disabled save control during an observed active upload.
+        if self.p in ('douyin','xiaohongshu'):
+            def upload_pending():
+                text=self.body()
+                return ('上传过程中请不要删除/移动文件' in text and '取消上传' in text) if self.p=='douyin' else ('上传中' in text and '取消上传' in text)
+            if upload_pending():
+                try:self.b.wait(lambda:not upload_pending(),timeout=90)
+                except UIError:
+                    if upload_pending():
+                        return {'status':'processing_pending','light':'yellow','reason':'upload_in_progress_before_save'}
+                    raise
+        if self.p=='xiaohongshu' and '暂未上传视频' in self.body():raise UIError('xiaohongshu_video_missing_before_save')
         if self.j.get('cover_visual_review')=='pending':raise UIError('Cover preview needs visual review; record it before saving')
         if self.p=='youtube':
             return YouTubeDraft(self).save()
@@ -305,7 +350,10 @@ class Publisher:
 
     def verify(self):
         if 'reopen' not in self.j['steps']:raise UIError('Reopen the saved draft before marking verified')
-        s=self.evidence('verified');title_values=[x.get('value') or x.get('text') for x in s['inputs']]
+        s=self.evidence('verified');check_channel(self);ensure_collection(self)
+        if self.p=='xiaohongshu' and '暂未上传视频' in s['text']:raise UIError('xiaohongshu_video_missing_after_reopen')
+        if self.p=='xiaohongshu' and '上传中' in s['text'] and '取消上传' in s['text']:return {'status':'processing_pending','light':'yellow','reason':'upload_in_progress_after_reopen'}
+        title_values=[x.get('value') or x.get('text') for x in s['inputs']]
         if self.item['title'] not in title_values:raise UIError('Saved title differs')
         editor=YouTubeDraft(self).read_fields()['description'] if self.p=='youtube' else self.b.js('document.querySelector('+json.dumps(self.cfg['editor'])+').innerText')
         if not description_matches(self.item['description'],editor,self.p):raise UIError('Saved description differs')
@@ -380,6 +428,9 @@ class Publisher:
     def confirm(self):
         state=self.b.publication_state(self.item['title'])
         result=publication_signal(self.p,state,self.item['title'],self.j.get('submission_attempted',False),self.j.get('youtube_video_id'))
+        if self.p=='douyin' and self.j.get('submission_attempted') and result['light']=='yellow' and '/content/manage' in state.get('url',''):
+            if wait_for_douyin_row(self.b,self.item['title'],self.item['description'],self.j.get('video_duration')):
+                result=light('submit',pending=True,reason='creator_row_found_verify_native_id_no_retry')
         if self.p=='xiaohongshu' and result.get('proof',{}).get('status')=='submitted':
             note_id=self.b.js(RECEIPT_ID)
             if isinstance(note_id,str) and re.fullmatch(r'[a-fA-F0-9]{24}',note_id):
@@ -395,6 +446,7 @@ class Publisher:
             raise UIError('Draft fields and cover review must be green before submission')
         # An uncertain previous click can only be read, never clicked again.
         if self.j.get('submission_attempted'):return self.confirm()
+        check_channel(self);ensure_collection(self)
         if self.p=='youtube':
             draft=YouTubeDraft(self);draft.remember(draft.context())
             actual=draft.read_fields()
@@ -422,18 +474,19 @@ class Publisher:
             selector='tp-yt-paper-radio-button[name=PUBLIC]'
             self.b.wait(lambda:self.shown(selector),timeout=12);self.b.tap(selector=selector)
             self.b.wait(lambda:self.b.js('document.querySelector('+json.dumps(selector)+').getAttribute("aria-checked")')=='true',timeout=8)
+        if self.p=='bilibili':
+            target=self.b.target(selector='.submit-actions .submit-add')
+            if target['text']!='立即投稿' or target['disabled']:raise UIError('Final Bilibili control differs')
         self.j['submission_attempted']=True
         self.j['submission_started_at']=datetime.datetime.now().astimezone().isoformat()
         self.persist()
         final='立即投稿' if self.p=='bilibili' else '发布'
         # Explicit final-click path, accessible only after the bound receipt.
         if self.p=='bilibili':
-            target=self.b.target(selector='.submit-actions .submit-add')
-            if target['text']!=final or target['disabled']:raise UIError('Final Bilibili control differs')
             self.b.send('click',{'selector':'.submit-actions .submit-add'})
         else:self.b.semantic('button',final,allow_final=True)
         def finished():
-            r=self.confirm();return r if r['light']!='yellow' else None
+            r=self.confirm();return r if r['light']!='yellow' or r.get('reason')=='creator_row_found_verify_native_id_no_retry' else None
         try:return self.b.wait(finished,timeout=25)
         except UIError:
             return {'status':'processing_pending','light':'yellow','reason':'click_recorded_wait_for_matching_success_do_not_retry'}

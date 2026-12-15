@@ -2,7 +2,7 @@
 
 ## 开始与续跑
 
-每片固定一个 manifest、session 和 run-dir。已有运行先执行 `python scripts/run_status.py MANIFEST --run-dir RUN_DIR`。已核验成功的步骤跳过。提交已尝试的稿件只查回执。封面、文案或身份发生变化时重做对应核验，保留原尝试记录。
+每片固定 manifest 和 run-dir。同批只用一个任务 session，不同站固定各自的 tabId 与同一个 workId。已有运行先执行 `python scripts/run_status.py MANIFEST --run-dir RUN_DIR`。已核验成功的步骤跳过。提交已尝试的稿件只查回执。封面、文案或身份发生变化时重做对应核验，保留原尝试记录。
 
 新稿先本地预检，再使用现有登录浏览器。桥接就绪只证明连接可用，仍需核对当前账号。浏览器写操作串行，始终绑定已登记的 tabId；关闭、移到别的域或用户接管时停止写入。
 
@@ -55,3 +55,22 @@ python scripts/publish.py MANIFEST --platform PLATFORM --session SESSION --run-d
 用 `submit --authorization AUTH.json` 单次提交。实际点击前写入 `submission_attempted` 和时间。结果不明运行 `confirm`，按[无回执恢复](receipt-recovery.md)先查当前账号本期记录。小红书另有 `confirm_published`。同一分钟的列表候选需已绑定的回执 ID 才能自动通过，后台终态、公众可访问分别记录。
 
 `run_status.py` 可追加 `--closeout-ledger LEDGER` 查看收尾待办。人工验证的终态可用 `terminal_review`（手工写入 run-dir 的 `<platform>-state.json`）记录状态、原生 ID、视频和文案指纹、证据绝对路径及哈希。证据变化时重新查验。
+
+## 快速起传
+
+仅用于同一台机器、已核验账号和同片同批首传。先查全局发布记录、后台同名作品和既有回执；有记录的站只回读。每批固定一个已有 run 目录，禁止换目录重试。同批只运行一个操作器。预先逐站打开空白投稿页并确认本次有上传授权。
+
+以下是 plan.json 的结构。填入实际哈希、当前任务的 session 和 workId、每个任务标签的 ID 与该页单独一行显示的完整账号名。未涉及视频号时可省略 channels_title。
+
+```json
+{"video_sha256":"SHA256","channels_title":"换一道题还会吗？","tabs":{"douyin":{"id":11,"session":"one-task","work_id":"current-work","account":"账号甲"},"bilibili":{"id":12,"session":"one-task","work_id":"current-work","account":"账号乙"},"xiaohongshu":{"id":13,"session":"one-task","work_id":"current-work","account":"账号丙"}}}
+```
+
+```shell
+python scripts/fastlane.py manifest.json run plan.json
+python scripts/fastlane.py manifest.json run plan.json --stage
+```
+
+第一行离线校验锁片、封面和文案；视频号短标题含逗号会给建议并停止，须确认改稿并同步原清单。第二行才在三个已绑定的任务页并行选文件，不等待转码。账号不可见、路由改变或旧状态均转人工核验；退出码 2 时逐项读结果，其他站可能已经起传。锁只覆盖同目录。processing_pending 只表示选过文件，非上传或发布成功。用原 publish.py、相同 session 与 run 目录 inspect，核对原片、时长、转码，再继续原流程。不得删除锁重传。
+
+有时限的批次从成片、授权俱全并开始发布准备时计时。登录、预检、选片、转码等待、回读都计入经过时间。只有图文也明确在范围内时才处理图文。详见[调度和验收](batch-pipeline.md)。

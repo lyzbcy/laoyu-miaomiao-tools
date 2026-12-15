@@ -150,10 +150,19 @@ def x_prepare(b, plan, journal):
     current = x_inspect(b)
     if current['video'] or (current.get('text') or '').strip():
         raise UIError('Composer is not empty: inspect existing object instead')
-    if plan.get('ai_disclosure', True):x_native_ai(b)
-    b.js("(document.querySelector('[role=dialog] [data-testid=tweetTextarea_0]')||document.querySelector('[data-testid=tweetTextarea_0]')).focus()")
+    initial_dialog=current['dialog']
+    if plan.get('schedule_iso'):
+        x_set_schedule(b,plan,journal)
+        expected=x_schedule_label(plan['schedule_iso'])
+        b.wait(lambda: x_inspect(b)['dialog']==initial_dialog and expected in x_inspect(b)['schedule_labels'],timeout=15)
+    if plan.get('ai_disclosure', True):
+        x_native_ai(b)
+        b.wait(lambda: x_inspect(b)['dialog']==initial_dialog and 'Made with AI' in x_inspect(b)['body'],timeout=15)
+    current=x_inspect(b)
+    editor=('[role=dialog] ' if current['dialog'] else '')+'[data-testid=tweetTextarea_0]'
+    b.js("document.querySelector("+json.dumps(editor)+").focus()")
     b.insert(plan['text'])
-    if plan.get('schedule_iso'):x_set_schedule(b,plan,journal)
+    b.wait(lambda:x_inspect(b)['text'].strip()==plan['text'].strip(),timeout=10)
     current=x_inspect(b)
     if current.get('text','').strip()!=plan['text'].strip():
         raise UIError('Composer text changed after schedule selection; inspect before upload')
@@ -180,6 +189,9 @@ def x_submit(b, plan, journal):
     selector=('[role=dialog] ' if view['dialog'] else '')+'[data-testid='+view['button']+']'
     b.focus();target=b.target(selector=selector)
     if target['disabled']:raise UIError('Submit disabled')
+    if plan.get('schedule_iso'):
+        code="(()=>{const a=[...document.querySelectorAll("+json.dumps(selector)+")].filter(e=>e.getClientRects().length&&!e.disabled&&e.innerText.trim()==='Schedule');if(a.length!==1)throw Error('Schedule button ambiguous');a[0].click();return true})()"
+        return mutation(journal,plan,'submission',lambda:b.js(code))
     return mutation(journal, plan, 'submission', lambda: b.point(target['x'],target['y']))
 
 
@@ -370,3 +382,16 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+
+def native_drop(b, selector, files):
+    # Use only a previously observed, supported drop zone. A drag in an
+    # unsupported uploader can navigate to file://; verify native readiness.
+    b.focus();b.target(selector=selector)
+    # Scrolling a long article can settle after target() returns. Re-measure
+    # and hit-test the actual observed element before dispatching, not stale XY.
+    r=b.wait(lambda:b.js("(()=>{const a=[...document.querySelectorAll("+json.dumps(selector)+")].filter(e=>e.getClientRects().length);if(a.length!==1)return null;const e=a[0],r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return e.contains(document.elementFromPoint(x,y))?{x,y}:null})()"),timeout=8)
+    data={'items':[],'files':files,'dragOperationsMask':1}
+    for kind in ('dragEnter','dragOver','drop'):
+        b.cdp('Input.dispatchDragEvent',type=kind,x=r['x'],y=r['y'],data=data)
+    return {'selected':len(files),'upload_complete':False}
