@@ -2,7 +2,7 @@
 name: lyzbcy-video-publish-assistant
 description: 在已登录浏览器中准备抖音、B站、小红书和YouTube投稿，以红黄绿门禁恢复上传、核对封面和文案，按本次授权保存草稿或正式发布。
 metadata:
-  version: 1.3.16
+  version: 1.3.17
   source: https://raw.githubusercontent.com/lyzbcy/laoyu-miaomiao-tools/main/skills/lyzbcy-video-publish-assistant/SKILL.md
 ---
 
@@ -17,7 +17,7 @@ metadata:
 3. **单次提交并核验。** 点提交前记尝试。结果不明、审核中或用户已手动提交时，按本期记录只读核验，避免重复上传或提交。回执区分草稿、受理、审核、平台内发布和公众可访问。
 4. **交付回执。** 逐平台报告实际状态、可验证链接和待办。接续制作时沿用同一项目及收尾账本。[收尾与恢复资料](references/closeout.md)
 
-当前发布助手版本见页首 metadata.version（正式版 1.3.16）。
+当前发布助手版本见页首 metadata.version（开发版 1.3.17，未发行）。多站同片优先按 [快速起传](references/automation.md#快速起传) 做离线预检，逐站选文件、并行传输，旧回执只回读。
 
 ## AI 生成声明
 

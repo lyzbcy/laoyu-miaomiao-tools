@@ -55,3 +55,22 @@ python scripts/publish.py MANIFEST --platform PLATFORM --session SESSION --run-d
 用 `submit --authorization AUTH.json` 单次提交。实际点击前写入 `submission_attempted` 和时间。结果不明运行 `confirm`，按[无回执恢复](receipt-recovery.md)先查当前账号本期记录。小红书另有 `confirm_published`。同一分钟的列表候选需已绑定的回执 ID 才能自动通过，后台终态、公众可访问分别记录。
 
 `run_status.py` 可追加 `--closeout-ledger LEDGER` 查看收尾待办。人工验证的终态可用 `terminal_review`（手工写入 run-dir 的 `<platform>-state.json`）记录状态、原生 ID、视频和文案指纹、证据绝对路径及哈希。证据变化时重新查验。
+
+## 快速起传
+
+仅用于同一台机器、已核验账号和同片同批首传。先查全局发布记录、后台同名作品和既有回执；有记录的站只回读。每批固定一个已有 run 目录，禁止换目录重试。同批只运行一个操作器。预先逐站打开空白投稿页并确认本次有上传授权。
+
+plan.json 示例（替换哈希、已固定的标签页 ID、独立会话及页面单独一行显示的完整账号名；未涉及视频号时省略 channels_title）：
+
+```json
+{"video_sha256":"SHA256","channels_title":"换一道题还会吗？","tabs":{"douyin":{"id":11,"session":"post-d","account":"账号甲"},"bilibili":{"id":12,"session":"post-b","account":"账号乙"},"xiaohongshu":{"id":13,"session":"post-x","account":"账号丙"}}}
+```
+
+```shell
+python scripts/fastlane.py manifest.json run plan.json
+python scripts/fastlane.py manifest.json run plan.json --stage
+```
+
+第一行离线校验锁片、封面和文案；视频号短标题含逗号会给建议并停止，须确认改稿并同步原清单。第二行才逐站选文件，不等待转码。账号不可见、路由改变或旧状态均转人工核验；退出码 2 时逐项读结果，其他站可能已经起传。锁只覆盖同目录。processing_pending 只表示选过文件，非上传或发布成功。用原 publish.py、相同 session 与 run 目录 inspect，核对原片、时长、转码，再继续原流程。不得删除锁重传。
+
+10 分钟是目标：从首次选片计时，先启动大文件并利用转码期准备知乎、视频号与公众号草稿。视频号可见后再插入公众号，通知开关单独核验；扫码、平台审核和公开回读分别计时。工具不代替账号复核、授权、最终提交或扫码。

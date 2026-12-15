@@ -132,7 +132,9 @@ class Publisher:
         self.j['cover_review_evidence']={'method':'prepared_ratio_and_observed_ui_change','assets':proof,'screenshot_required':False,'visually_reviewed':False}
         return {'status':'set','visual_review':'passed','verification':'prepared_ratio_and_observed_ui_change'}
 
-    def upload(self):
+    def upload(self, *, staged=False):
+        if staged and (self.j.get('submission_attempted') or self.j.get('upload_attempted')):
+            raise UIError('Inspect original upload; never retry automatically')
         if self.shown(self.cfg['title']):
             current=self.b.js('(()=>{const e=document.querySelector('+json.dumps(self.cfg['title'])+');return e.value||e.innerText})()')
             stem=self.local(self.m['video']).stem
@@ -146,6 +148,7 @@ class Publisher:
         self.b.wait(lambda:self.b.js('document.querySelectorAll('+json.dumps(self.cfg['video_input'])+').length===1'),timeout=15)
         self.j['upload_attempted']=True;self.persist() # Before mutation: an uncertain response must not cause a duplicate.
         self.b.upload(self.cfg['video_input'],self.local(self.m['video']))
+        if staged:return {'status':'processing_pending','reason':'file_selected_not_verified'}
         try:self.b.wait(lambda:self.shown(self.cfg['title']),timeout=35)
         except UIError:raise UIError('File selected; upload/editor not yet confirmed. Run inspect, do not re-upload')
         return {'status':'editor_open','completion_requires_page_readback':True}
@@ -210,8 +213,10 @@ class Publisher:
                 self.b.wait(lambda:self.b.cover_state()!=before,timeout=12);self.evidence('cover-'+ratio.replace(':','x'))
             self.tap('完成')
         else:
-            es=self.b.js("JSON.stringify([...document.querySelectorAll("+json.dumps(self.cfg['cover_entries'])+")].map(e=>{const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}}))")
-            if len(es) not in (1,2):raise UIError('Cover entry missing or ambiguous; inspect changed UI')
+            selector=json.dumps(self.cfg['cover_entries'])
+            self.b.js("document.querySelector("+selector+")?.scrollIntoView({block:'center',behavior:'instant'});true")
+            es=self.b.js("JSON.stringify([...document.querySelectorAll("+selector+")].filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,hit:e.contains(document.elementFromPoint(x,y))}}))")
+            if len(es) not in (1,2) or not es[0]['hit']:raise UIError('Cover missing, ambiguous or obstructed')
             self.b.point(es[0]['x'],es[0]['y']);self.b.wait(lambda:self.b.js("!!document.querySelector('[role=dialog] canvas')"))
             # The main cover editor's upload input is distinct from AI reference-image inputs.
             for ratio,label in [('4:3','设置横封面'),('3:4','设置竖封面')]:
@@ -234,9 +239,14 @@ class Publisher:
         elif self.p=='bilibili':
             sel=self.cfg['declaration_input']
             if self.b.js('document.querySelector('+json.dumps(sel)+').value')!=self.cfg['declaration']:
-                self.b.tap(selector=sel)
-                self.b.wait(lambda:self.cfg['declaration'] in self.body(),timeout=8)
-                self.tap(self.cfg['declaration'])
+                target=self.one_visible(sel)
+                if not self.b.js("(()=>{const e=document.querySelector("+json.dumps(target)+");if(!e||e.disabled)return false;e.click();return true})()"):
+                    raise UIError('Declaration input disabled')
+                # Poll for readiness only; a delayed response must not toggle twice.
+                options="[...document.querySelectorAll('li.bcc-option')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility==='visible'&&e.innerText.trim()==="+json.dumps(self.cfg['declaration'])+")"
+                self.b.wait(lambda:self.b.js(options+".length===1"),timeout=8)
+                if not self.b.js("(()=>{const a="+options+";if(a.length!==1||a[0].matches('[aria-disabled=true],.disabled'))return false;a[0].click();return true})()"):
+                    raise UIError('Declaration changed; inspect current UI')
                 self.b.wait(lambda:self.b.js('document.querySelector('+json.dumps(sel)+').value')==self.cfg['declaration'],timeout=8)
         elif self.p=='xiaohongshu':
             if self.cfg['declaration'] not in self.body():self.tap('添加内容类型声明');self.tap(self.cfg['declaration'])
