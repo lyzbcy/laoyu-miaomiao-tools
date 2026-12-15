@@ -27,6 +27,12 @@ def prior(folder, row, j):
             return 'readback_only'
     if (folder.parent/'扩展上传记录'/(k+'-'+j.sha+'.json')).exists():
         return 'readback_only'
+    events = folder/'本轮操作.jsonl'
+    if events.exists():
+        require(events.is_file() and not events.is_symlink(),'Unexpected operation log')
+        for line in events.read_text(encoding='utf-8-sig').splitlines():
+            if line.strip() and json.loads(line)['site'] == k:
+                return 'readback_only'
     return 'candidate'
 
 

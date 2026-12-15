@@ -17,6 +17,8 @@ Python标准库、Kimi WebBridge/Curl、Node合成DOM回放；各skill独立版�
 
 ## 当前状态
 
+2026-12-15 发布助手 1.4.1，下载包 v1.74.0，站点 2026.12.15-3。首次看到作品 ID 就锁定原稿。YouTube 传输和版权检查分开，接入条件见发布助手 references/studio-schedule.md。定时回执与到点公开分别核验。
+
 2026-12-15 捞鱼风格视频制作 0.14.32，下载包 v1.73.0，站点 2026.12.15-2。首帧与多画幅交接见 lyzbcy-laoyu-video-production/docs/frame-handoff.md。历史锚点 software-video-production 指向当前制作技能。发布助手仍为 1.4.0，下载包 v1.72.0。
 
 2026-12-15 发布助手 1.4.0，下载包 v1.72.0，站点 2026.12.15-1。系列批次先核对 scripts/series_fast.py 的离线结果。批次接口、权限边界和计时方式见发布助手 references/batch-pipeline.md。变更仅涉及发布助手。

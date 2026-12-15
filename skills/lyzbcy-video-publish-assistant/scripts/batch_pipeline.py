@@ -191,14 +191,27 @@ def group(jobs):
         require(times == sorted(times), 'Order each scheduled lane chronologically')
     return queues
 
+def checked_id(j, value):
+    """Only store a plain native identifier. A title, URL or signed query is not an ID."""
+    if value is not None:
+        require(isinstance(value,str) and re.fullmatch(r'[A-Za-z0-9_.:-]{1,192}',value),
+                'Expected plain native ID')
+        if j.site == 'youtube':
+            require(re.fullmatch(r'[A-Za-z0-9_-]{11}',value), 'Expected YouTube video ID')
+    return value
+
+
 def validate_proof(j, evidence, *, final=False, native_id=None):
     """Evidence must refer to one native object. An aggregate page string cannot pass."""
     require(isinstance(evidence, dict) and evidence.get('account') == j.account and
             evidence.get('site') == j.site and evidence.get('fingerprint') == j.fingerprint and
             evidence.get('media_sha256') == j.sha and evidence.get('one_match') is True,
             'Unbound native object')
-    if native_id:
-        require(evidence.get('native_id') == native_id, 'Native object changed')
+    observed = checked_id(j, evidence.get('native_id'))
+    if native_id is not None:
+        require(observed == native_id, 'Native object changed')
+    if final and j.site == 'youtube':
+        require(observed is not None, 'YouTube video ID missing')
     if final:
         require('when' in evidence and evidence['when'] == j.when and
                 evidence.get('mode') == j.mode and evidence.get('visibility') == 'public',
@@ -271,13 +284,19 @@ class Ledger:
     def mark(self, j, state, previous=None, native=None):
         now = time.time()
         with self.lock, self.db:
+            if native is not None:
+                checked_id(j,native)
+                other = self.db.execute('''SELECT 1 FROM jobs WHERE site=? AND account=?
+                    AND native=? AND original<>?''', (j.site,j.account,native,j.original)).fetchone()
+                require(other is None, 'Native ID already belongs to a different episode')
             if previous is None:
                 self.db.execute('INSERT INTO jobs VALUES (?,?,?,?,?,?,?,?,?,?)',
                                 (*j.key,j.sha,j.episode,j.fingerprint,state,native,now,now))
             else:
                 cursor = self.db.execute('''UPDATE jobs SET stage=?,updated=?,native=COALESCE(?,native)
-                    WHERE site=? AND account=? AND original=? AND fp=? AND stage=?''',
-                    (state,now,native,*j.key,j.fingerprint,previous))
+                    WHERE site=? AND account=? AND original=? AND fp=? AND stage=?
+                    AND (native IS NULL OR native=?)''',
+                    (state,now,native,*j.key,j.fingerprint,previous,native))
                 require(cursor.rowcount==1,'Wrong ledger phase')
 
 
@@ -297,6 +316,8 @@ class Step:
     final_started: float | None = None
     error: str | None = None
     parked: bool = False
+    edit_started: float | None = None
+    edit_done: float | None = None
 
     def later(self, ceiling=4):
         self.due = time.monotonic() + self.delay
@@ -315,6 +336,25 @@ class Coordinator:
         self.inflight = set()
         self.log = Ledger(root)
 
+    def observe(self, step, evidence, *, final=False):
+        """Persist the first verified ID even when the upload is still processing."""
+        j = step.job
+        validate_proof(j, evidence, native_id=step.native, final=final)
+        native = evidence.get('native_id')
+        if step.native is None and native is not None:
+            self.log.mark(j, step.previous, step.previous, native)
+            step.native = native
+
+    def capture(self, step, evidence):
+        # Existing upload/prepare callbacks return None. A new driver can return a bound ID.
+        if evidence is not None:
+            require(isinstance(evidence,dict) and evidence.get('status') == 'bound'
+                    and evidence.get('native_id') is not None, 'Invalid early binding')
+            self.observe(step,evidence)
+
+    def check_time(self, step):
+        require(time.monotonic()-step.started < self.timeout, 'Step timed out during check')
+
     def advance(self, step):
         j = step.job
         driver = self.drivers[j.site]
@@ -328,15 +368,22 @@ class Coordinator:
             prior = self.log.prior(j)
             if prior:
                 step.previous, step.native = prior
+                checked_id(j,step.native)
                 step.move('readback')
                 return
             result = driver.probe(j)
             require(result.get('account') == j.account, 'Account mismatch')
             if result.get('status') == 'existing':
-                step.native = result.get('native_id')
-                self.log.mark(j, 'existing', native=step.native)
+                # Even a malformed or conflicting ID is evidence of a possible prior upload.
+                self.log.mark(j,'existing')
                 step.previous = 'existing'
+                step.native = checked_id(j,result.get('native_id'))
+                if step.native is not None:
+                    self.log.mark(j,'existing','existing',step.native)
                 step.move('readback')
+            elif result.get('status')=='clear' and result.get('native_id') is not None:
+                self.log.mark(j,'existing')
+                return 'readback_only'
             elif result.get('status') == 'clear' and result.get('no_attempt') is True:
                 step.move('select')
             else:
@@ -346,28 +393,47 @@ class Coordinator:
             j.unchanged(live=True)
             require(driver.before_upload(j) is True, 'Identity, duplicate, media or page check failed')
             j.unchanged(live=True)
+            self.check_time(step)
             self.log.mark(j, 'upload_attempted')
             step.previous = 'upload_attempted'
             step.selected = time.monotonic()
-            driver.upload(j)
+            self.capture(step, driver.upload(j))
             step.move('prepare')
         elif step.phase == 'prepare':
             # Exactly one preparation call per selected file. Never mutate from poll().
             j.unchanged(live=True)
-            driver.prepare(j)
+            self.capture(step, driver.prepare(j))
+            step.move('poll')
+        elif step.phase == 'finish_prepare':
+            # A single native edit after asynchronous checks. No upload or submission lock.
+            j.fresh()
+            self.check_time(step)
+            step.edit_started = time.monotonic()
+            done = driver.finish_prepare(j, step.native)
+            self.observe(step, done)
+            require(done.get('status') == 'prepared', 'Post-transfer edit unverified')
+            step.edit_done = time.monotonic()
             step.move('poll')
         elif step.phase == 'poll':
             state = driver.poll(j, step.native)
             if state is None:
                 step.later()
                 return
-            validate_proof(j, state, native_id=step.native)
+            self.observe(step, state)
+            if step.transfer_seen is not None:
+                require(state.get('transferred') is True, 'Transfer status regressed')
             if state.get('transferred') is True and step.transfer_seen is None:
                 step.transfer_seen = time.monotonic()
             if state['status']=='processing':
                 if state.get('transferred') is True:
                     return 'transferred'
                 step.later()
+            elif state['status']=='edit_ready':
+                require(not step.parked and step.native is not None and step.edit_started is None and
+                        state.get('transferred') is True and callable(getattr(driver,'finish_prepare',None)),
+                        'Missing or repeated post-transfer edit')
+                step.move('finish_prepare')
+                return 'transferred'
             elif state['status']=='detached':
                 native = state.get('native_id')
                 require(j.site=='youtube' and not step.parked and
@@ -381,8 +447,8 @@ class Coordinator:
                 return 'park'
             elif state['status']=='ready':
                 require(state.get('transferred') is True, 'Upload incomplete')
-                if state.get('native_id'):
-                    step.native = state['native_id']
+                if j.site == 'youtube':
+                    require(step.native is not None, 'Need exact video before YouTube submission')
                 step.ready_at = time.monotonic()
                 step.move('submit')
                 return 'transferred'
@@ -395,12 +461,13 @@ class Coordinator:
             with self.mutex:
                 j.unchanged(live=True)
                 check = driver.final_check(j, step.native)
-                validate_proof(j, check, final=True, native_id=step.native)
+                self.observe(step, check, final=True)
                 require(check.get('status') == 'ready' and
                         all(check.get(k) is True for k in ('quality_ok','copy_ok','cover_ok','ai_ok',
                             'collection_ok','activity_ok','rights_ok','no_submission','authorization_ok')),
                         'Final native gate failed')
                 j.unchanged(live=True)
+                self.check_time(step)
                 self.log.mark(j, 'submission_attempted', step.previous, step.native)
                 step.previous = 'submission_attempted'
                 step.sent = time.monotonic()
@@ -442,6 +509,7 @@ class Coordinator:
                              pre_upload_s=elapsed(step.started,step.selected),
                              selected_to_transfer_seen_s=elapsed(step.selected,step.transfer_seen),
                              transfer_seen_to_ready_s=elapsed(step.transfer_seen,step.ready_at),
+                             finish_prepare_s=elapsed(step.edit_started,step.edit_done),
                              final_queue_s=elapsed(step.ready_at,step.final_started),
                              final_check_s=elapsed(step.final_started,step.sent),
                              selected_to_submit_s=elapsed(step.selected,step.sent),
