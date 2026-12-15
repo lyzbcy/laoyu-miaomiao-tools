@@ -5,6 +5,7 @@
 | 问题 | 文档 |
 | --- | --- |
 | 制作 document、注意力安排、反馈决策和并行交接 | [document](document.md) |
+| 首秒留人、首帧封面、跨画幅排版、交给发布助手前校验文件 | [首帧与发布交接](frame-handoff.md) |
 | 素材事实、目录和时间轴 | [workflow](workflow.md) |
 | 实拍为主的生活记录、旅行、纪念片：HLG 调色、竖屏素材、整片一个合成一条时间线、验收和收尾 | [实拍底片与整片合成](footage.md) |
 | 原版shotcraft/video-use实际调用、固定版本与合成验收 | [upstream](upstream.md) |
