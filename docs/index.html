@@ -645,15 +645,15 @@
   </article>
   <!-- SKILL 11: video-publish-assistant -->
   <article class="skill skill-detail" id="video-publish-assistant" data-name="lyzbcy-video-publish-assistant" data-grad="linear-gradient(135deg,#102d24 0%,#285d48 58%,#b2d65e 100%)">
-    <div class="skill-head"><span class="emoji">🎬</span><h3>lyzbcy-video-publish-assistant</h3><span class="ver">多平台视频投稿 · v1.4.0</span></div>
+    <div class="skill-head"><span class="emoji">🎬</span><h3>lyzbcy-video-publish-assistant</h3><span class="ver">多平台视频投稿 · v1.4.1</span></div>
     <p class="skill-tag">先算这一批视频能否按时发完，再让各站并行准备。连接中断后，接着查原稿。</p>
     <div class="field"><div class="label">它能做什么</div><p>核对成片、八种比例封面、文案、账号、AI 声明与本批授权。根据文件大小估算所需上行速度，优先启动处理较慢的站点。上传和提交前分别写入记录，避免网络超时导致重发。按站列出待处理、定时与公开回执。</p></div>
     <div class="field"><div class="label">适合 / 边界</div><p>适合多集视频和固定排期。抖音、B 站、小红书可在独立任务页并行起传。YouTube、X、TikTok 等按已接入的步骤核对，部分平台只做资格预检。正式提交需绑定当前授权和对应站点适配器。实际耗时受上行、平台审核和账号条件影响。</p></div>
     <div class="field"><div class="label">怎么用</div><div class="prompt-box">帮我检查这批定时视频的画质、账号和封面，算一算十分钟需要多少上传带宽。先给我看受限项和排期，确认后再提交。</div></div>
     <div class="field"><div class="label">怎么安装</div><p>下载ZIP，解压后将整个 <code>lyzbcy-video-publish-assistant/</code> 文件夹放到Agent的skills目录。发布脚本使用Python标准库、curl和已有Kimi浏览器扩展；有FFprobe时补充媒体信息，不下载模型或新浏览器。</p></div>
     <div class="field"><div class="label">统一收尾与贡献</div><p>可独立投稿或接续制作skill，共用项目记录并在发布后合并回报一次。新平台适配、碰壁修复与稳定脚本可经用户同意贡献PR；旧文件清理先实测、询问并保留恢复资料。</p></div>
-    <div class="dl-row"><a class="btn btn-zip" id="dl-video-publish-assistant" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.72.0/lyzbcy-video-publish-assistant.zip">📦 下载 lyzbcy-video-publish-assistant.zip</a><a class="btn btn-src" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/tree/main/skills/lyzbcy-video-publish-assistant">查看源码</a></div>
-  <div class="field"><div class="label">本次更新</div><p>新增带宽预算、任务标签绑定、上传槽和单次提交保护。新版可按原生时刻和同一条作品核对 X、TikTok 的定时结果。手动查新会校验新清单，复用内容一致的文件。</p></div>
+    <div class="dl-row"><a class="btn btn-zip" id="dl-video-publish-assistant" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.74.0/lyzbcy-video-publish-assistant.zip">📦 下载 lyzbcy-video-publish-assistant.zip</a><a class="btn btn-src" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/tree/main/skills/lyzbcy-video-publish-assistant">查看源码</a></div>
+  <div class="field"><div class="label">本次更新</div><p>首次看到作品 ID 就锁定，后台换稿、传输状态异常或确认超时就停止操作。YouTube 上传完成后可让另一站先传，再单独核对版权、时区和预约回执。新版流程已做本地模拟和历史回执复核，实际用时取决于平台和网络。</p></div>
   </article>
 
   <!-- SKILL 12: lyzbcy-laoyu-video-production -->
@@ -698,7 +698,7 @@
     <ul style="color:var(--muted);font-size:.9rem;margin:6px 0 0">
       <li>lyzbcy-laoyu-ppt：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.61.0/lyzbcy-laoyu-ppt.zip</code></li>
       <li>lyzbcy-laoyu-video-production：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.73.0/lyzbcy-laoyu-video-production.zip</code></li>
-      <li>lyzbcy-video-publish-assistant：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.72.0/lyzbcy-video-publish-assistant.zip</code></li>
+      <li>lyzbcy-video-publish-assistant：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.74.0/lyzbcy-video-publish-assistant.zip</code></li>
       <li>lyzbcy-study-map：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.0.0/lyzbcy-study-map.zip</code></li>
       <li>lyzbcy-最后的1%：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.1.0/lyzbcy-last-1-percent.zip</code></li>
       <li>lyzbcy-视频生成提示词润色：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.43.0/lyzbcy-video-prompt-polish.zip</code></li>
@@ -752,9 +752,10 @@
 // —— 强制刷新组件配置（发布时与 docs/version.json 同步修改）——
 window.__FR__ = {
   id: 'laoyu-miaomiao-tools',
-  version: '2026.12.15-2',
+  version: '2026.12.15-3',
   registry: 'version.json',
   changelog: [
+    "2026-12-15 视频发布助手 v1.4.1 从第一次显示的作品 ID 开始防止串稿。YouTube 传完文件后，其他站可继续上传。下载包 v1.74.0。",
     "2026-12-15 捞鱼风格视频制作 v0.14.32 新增首帧多画幅交接与文件核对。下载包 v1.73.0。",
     "2026-12-15 视频发布助手 v1.4.0 支持跨站并行准备、带宽预算、持久化防重和 X 与 TikTok 定时回读。下载包 v1.72.0。",
     "2026-12-10 捞鱼风格视频制作 v0.14.31：新增实拍底片与整片合成一页（iPhone HLG 调色、竖屏素材、整片一个合成一条时间线）；给路人打码的三层验收和时间规则、实拍快进与三套时间坐标、检查工具先过已知答案（量拍工具对白噪声照样给速度，可信度看锐度和散度）、渲染调度与温控、翻唱候选流程与版权实情、收尾清理的五条规矩；新增已知速度的量拍回归测试 3 项；下载包 v1.71.0。",
@@ -885,7 +886,7 @@ const RELEASES = {
   "fitness-tracker": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.59.0/lyzbcy-fitness-tracker.zip",
   "shared-regression": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.32.0/lyzbcy-shared-regression.zip",
   "lyzbcy-laoyu-video-production": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.73.0/lyzbcy-laoyu-video-production.zip",
-  "video-publish-assistant": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.72.0/lyzbcy-video-publish-assistant.zip",
+  "video-publish-assistant": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.74.0/lyzbcy-video-publish-assistant.zip",
   "study-map": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.0.0/lyzbcy-study-map.zip",
   "last-1-percent": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.1.0/lyzbcy-last-1-percent.zip",
   "video-prompt-polish": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.43.0/lyzbcy-video-prompt-polish.zip",
@@ -990,9 +991,9 @@ function copyForAI(){
    - v1.1.0：Node运行包、doctor、目标账号核验、45秒启动截止、本机配置保留与每日后台更新。
    - 下载：${RELEASES['qq-napcat-messenger']}
 
-11) lyzbcy-video-publish-assistant（多平台视频投稿 · v1.4.0）
+11) lyzbcy-video-publish-assistant（多平台视频投稿 · v1.4.1）
    - 先核对账号、成片、文案、八种比例封面和当前授权。批量投递可估算带宽、并行准备并在中断后回查原稿。
-   - X 与 TikTok 定时回读按原生时间和单条内容匹配。部分扩展站只有预检。正式提交需要相应适配器和本次明确授权，视频号按单条核准。
+   - YouTube 分阶段核验，X 和 TikTok 按原生时间和单条内容匹配。部分站点只有预检。提交需要相应适配器和明确授权，视频号按单条核准。
    - 示例请求为“检查这批定时视频的上传量和可用账号，列出排期与受限项，等我确认后再提交。”
    - 安装：解压整个skill目录到Agent skills目录；浏览器工具由环境提供，本地预检用Python标准库。
    - 下载：${RELEASES['video-publish-assistant']}

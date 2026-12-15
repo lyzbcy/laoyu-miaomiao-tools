@@ -32,6 +32,18 @@ class Series(unittest.TestCase):
         auth=dict(authorizedToPublish=True,scope='video_only',rows=[row])
         (self.root/'发布清单-已授权.json').write_text(json.dumps(auth))
 
+    def test_log_without_receipt_means_readback_only(self):
+        self.make()
+        log = self.root/'day1/本轮操作.jsonl'
+        log.write_text('{"site":"youtube","action":"started"}\n')
+        self.assertEqual(inspect(self.root)[0]['counts'],{'candidate':1})
+        log.write_text('{"site":"tiktok","action":"started"}\n')
+        self.assertEqual(inspect(self.root)[0]['counts'],{'readback_only':1})
+        d = Driver('tiktok')
+        r = dispatch(self.root,drivers={d.site:d},state_dir=self.root/'state',execute=True)
+        self.assertEqual(r['status'],'no_active_routes')
+        self.assertEqual(d.log,[])
+
     def test_negative_grant_never_dispatches(self):
         self.make()
         d=Driver('tiktok')

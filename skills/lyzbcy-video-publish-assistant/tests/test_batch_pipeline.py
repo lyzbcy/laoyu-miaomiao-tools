@@ -64,6 +64,8 @@ class Driver:
         self.log.append('prepare '+j.episode)
 
     def poll(self,j,native):
+        if j.site=='youtube' and not native:
+            native = f'vid{int(j.episode):08d}'
         return proof(j,native,status='ready',transferred=True)
 
     def final_check(self,j,native):

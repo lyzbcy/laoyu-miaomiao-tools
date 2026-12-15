@@ -44,12 +44,15 @@ report = dispatch(run_dir, drivers=verified_drivers, state_dir=local_state,
 | submit(job, native_id) | 框架先持久化提交意图，再按本条稿件执行一次最终操作。不要在此处等待转码、审批或重试。 |
 | readback(job, native_id) | 只查询原生结果。暂时未出现返回 None。必须核实同一条记录中的精确内容和时刻，将证据保存到项目后返回 scheduled 或 public。 |
 
-所有非空媒体证据绑定 site、account、fingerprint、media_sha256、one_match 及已有 native_id。排期和回执还要有 mode、when、visibility。回执需 native_readback 为真。字段来自可见状态或已授权官方接口，不能复制计划冒充回执。回调实例和完整合成用例见 `scripts/x_native.py`、`tests/test_batch_pipeline.py`。
+所有非空媒体证据绑定 site、account、fingerprint、media_sha256、one_match 及已有 native_id。1.4.1 起，upload 和 prepare 继续支持无返回值。若该阶段已经看到作品 ID，改为返回 status 为 bound 的完整证据。第一个经核实的 ID 会立刻写入本机数据库，后续非空证据不得换号或丢号。同站同账号的两集不能共用一个 ID。YouTube 最终提交与回执需要完整的 11 位视频 ID。排期和回执还要有 mode、when、visibility。回执需 native_readback 为真。字段来自可见状态或已授权官方接口，不能复制计划冒充回执。回调实例和完整合成用例见 `scripts/x_native.py`、`tests/test_batch_pipeline.py`。
+
+上传结束后还需编辑一次时，poll 可以返回 edit_ready，要求 transferred 为真、有原生 ID、当前页仍属于这一条素材。调度器立即释放上传名额，在提交锁外调用一次 finish_prepare(job, native_id)。该方法只编辑原稿，返回 status 为 prepared 的同 ID 证据，禁止上传、提交或切走页面。之后再次调用 poll。没有这一步的驱动仍可直接返回 ready。finish_prepare_s 是传完到就绪这段中的编辑用时，不要重复加总。[YouTube 接入和复核](studio-schedule.md)给出了这一方式的完整例子。
 
 只有 YouTube 已保存的私享稿具备唯一原生 ID、媒体已传完、可离开当前页，且能用独立通道查该 ID 时，才可由驱动返回 detached，让下一条先上传。默认最多在途两集。前一条处理未结束时，后一条不能抢先提交。没有独立查询能力就留在原编辑器。该分支经合成测试，实际账号若没有对应权限不能启用。
 
 ## 查错与恢复
 
+- 系列目录有旧操作日志（每集的 `本轮操作.jsonl`，每行应有 site）而没有对应回执时，该站进入只读核验。开了其他目录也要复用同一台机器的操作数据库。
 - 先查有效上传数和最长等待站点。任何意图已写但结果不明的条目，恢复时只调用 readback，保留当时文件和原因。同一平台后续稿件暂停，其他站继续。若旧稿需要修正，在原对象上核对新指纹与授权，禁止靠重命名绕过去重。
 - 离线报告的 `planning` 按账号所在站点列出字节数和时间预算。单站每次只处理一集时，五集在 600 秒内做完，平均每集最多 120 秒，登录和首条准备也要算进去。先对照真实站点周期，再判断能否通过站间并行解决。
 - 实际调度的 `elapsed_s` 只算本次进程，`batch_clock.wall_s` 按整批指纹从首次启动计时，中断后延续，完整回读通过时锁定第一次完成时间。全批包含未执行或有旧回执的项时，分批回读需另外对账，不能把子集的完成时间当全批结果。更早的人工准备也要计入总耗时。
