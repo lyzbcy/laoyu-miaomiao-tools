@@ -1,10 +1,10 @@
 {
   "name": "lyzbcy-laoyu-video-production",
-  "version": "0.14.31",
+  "version": "0.14.32",
   "sha256": {
-    "CHANGELOG.md": "8492fe2bed973d88818f157a9fdb08f1649003757ccfb5d98b8109975ac375d9",
+    "CHANGELOG.md": "81bde7f239cc1a32d91aadaa00aa00c44a031624994ae9db48597c4dc4ea301d",
     "CONTRIBUTORS.md": "8b6b111f9dfb57af6bd3d2dfed4e57661f9d89ab5b9cbcc82f706e85cd17004e",
-    "SKILL.md": "bcf39299308e6454f92c3d8345f8a5e07ed71ace0551ad58815a98be92a29a1d",
+    "SKILL.md": "a1a3243dc3dfb091b072144813c7c2cbde2a0a3d2f34e0a239b5cb313f2fe54b",
     "agents/openai.yaml": "808a94875661f10be8394865a2d9010a8fe852e2e1269eb9dbc498c86a05fc3e",
     "assets/advanced-cases.json": "dcea350cb18338a2b4e8b237eca7ff662f72a27978e42bbb2ef336b8a9eb3665",
     "assets/remotion-game-highlights/python/beats.py": "493f8640478e066f0d21f55c1648e127c3ef6e633e2ac6b4fcc018f635fd4014",
@@ -58,7 +58,7 @@
     "assets/upstream-entry.tsx": "08f69f15d7953d308b62c874c741efef95d3195c99f591a794968e5b6afd520f",
     "assets/upstream-pins.json": "97579e25d29f6c000524994df1092d72ab63aa8c83063ac4443ca88bf231d069",
     "docs/advanced-cases.md": "258f77d9737d9cdd95e822a62f0e7da73bd0aa7d6d389d0dfb0ce30485c80940",
-    "docs/agent.md": "cb1400bc9d75da4f8d22e2898bf493f2397c8c2905208d83ba6b071f675b5a10",
+    "docs/agent.md": "f44e63b551578fb9d0b304b8a7980c9a68f24c05e3f39b3b5bc4c000c638ca6f",
     "docs/audio.md": "636c228a3bbc202771d59fa6e42626eff2a66a796ae2c10eacf233120be46cd2",
     "docs/cases/algorithm-explainer.md": "e40a92c90eae507beda1868ecfff44a60c9273f33e2ed4234b1bf37e87f9e6e4",
     "docs/cases/continuous-teaching.md": "f6a22e1a6eb6f515ce899032839dd73d6aa79a92c28bafb6d598501ef11db693",
@@ -66,12 +66,13 @@
     "docs/cloud-transcription.md": "895666dd26784eab89d4770fdc25292b742d775cab1c81e4b3c3660cfb94e109",
     "docs/creative.md": "ed06e1bc670bee2098a9a3611f5a184d24eb879a2c20891fe992964263c8bcff",
     "docs/creator-studio.md": "965e61d7f28c78720def4776493c7032262787730b37e1a289876011f75ae933",
-    "docs/delivery.md": "199d30771e9837724c318bb1506b1fe85ff5365835bc94d4b426a10eca41efd5",
+    "docs/delivery.md": "38294cffa6cf0e4de2748afce0a70eed1c893a74a5352adce36d18a9cbf82d62",
     "docs/document.md": "c2db5a021790b2c903622e8b5661573874eac0c00ff94cfdd228738f49aefbdb",
     "docs/editing.md": "bcb3d7864261b3d8c12898b3de87dc6de46a5cb97e2f93f063366171c975ffbf",
     "docs/evolution.md": "0e3ca9c4b8acec8bcd627fdfa3143df432bdd07f93e6336fee2a5c7a310780fd",
     "docs/exemplars.md": "c0665a8a48e479039190ea596d4c2f869b029f6be19f31993255ab4486b8d390",
     "docs/footage.md": "238bc7d17ac05a8022ba50e2897581e076ec4a2ec920c7c49a6388ccd6be23e4",
+    "docs/frame-handoff.md": "1aa2a1f3a5d89bf5f35f03b16098c0241f4269614b232bc8ec1be4bf72f8b91b",
     "docs/game-highlights.md": "dd7301a418bae5699b789e17b0f6bebd660162c3465f809b580c57067a009bff",
     "docs/integration.md": "e6fa8e201455d481575f407497bd61c2c4e0b502e756402e707975b9f162e861",
     "docs/lessons.md": "cd1217c92946a713645485364dfa266f9b5b39bf2a577d96bb139170009e58dd",
@@ -97,6 +98,7 @@
     "scripts/fixtures/edit-project.json": "0e611df3f83f5beed1628bd9b996ddce556c5020b79b6aa03fffb6f18df12446",
     "scripts/fixtures/motion-shots.json": "f6bd60829984f7bca65a048d6c6c437a3287ec73ad66e30a9ff6ce77da0b1466",
     "scripts/fixtures/transcription-request.json": "fb6f0cdc1e5d585b9c03404ac5165cc0d93b8343ec59622c2d4c9e72bdb7327c",
+    "scripts/frame_handoff.py": "d0bf12689eb9cb3daf19954a03562b71b50b360546462002eeaaa744f09801b5",
     "scripts/local_transcribe.py": "a208c5ff1137c79fb6c36f222666ee39fc9c3d662f48752c9717ec49548cf2cb",
     "scripts/media_check.py": "7d2e3168a70a034450ea195ec6944116f05ad5fa66e23cf7317662005a633907",
     "scripts/narrate.py": "403e88f271c15ef767375754ca511952074d431960607ef14d78fd5e4f983b89",
@@ -111,6 +113,7 @@
     "scripts/teaching_timeline.py": "4f63f92030340bfd9e170739ba40002a3b007fffc0d09ad8bb26c774cb191770",
     "scripts/tests/smoke_song_grid.py": "5e04233991df7cfd0514024a1d4c2ca027796c2fb1477dd0e79ac77a0dd9d45d",
     "scripts/tests/test_advanced.cjs": "d41e1d849390e98a7ad1382820dfb511b69f14a2b4a971b843123e37aad41c3b",
+    "scripts/tests/test_frame_handoff.py": "e12761952bc124bd6a9512e16c7b027b4400e7c285f38cecac1fe1fd4e6d0716",
     "scripts/tests/test_game_highlights_template.py": "546c959e5324e22da53283cdcf4186d0cc88e547a49e1a26d3a37a3bd6b4ae44",
     "scripts/tests/test_motion_models.cjs": "37f740ef334fe92da838efc0c825083d94496af80a572f0256f67de4f510d99c",
     "scripts/tests/test_offline_workflow.py": "335066286e5a4040e10089af9a76688d02f39a9a8537a16252f7c2ae780fa3c6",
@@ -129,6 +132,6 @@
     "scripts/upstream_native.py": "b30dc3d785f35aa8065b5e5b3b883931b6f74adaae38ecf85ae9eca60c430ab4",
     "scripts/verify_upstream.py": "86afe8620b0bdae94dda419fa64fdda697562623efe60bfe21c3146cdd943b1f",
     "scripts/workflow_audit.py": "bf8beea3d88f5d4bc12a41741e87e1ebe9bf789fa115dce471331bdea6acf955",
-    "version.json": "67fd9698f64fee5ab356736b180519bf020fcf0c699f31a4dcaca3f456b49c76"
+    "version.json": "b0a5775e007dce5a239b0d408c751fcae8998a2002202a0923c3e3e1a1ef4bc0"
   }
 }
