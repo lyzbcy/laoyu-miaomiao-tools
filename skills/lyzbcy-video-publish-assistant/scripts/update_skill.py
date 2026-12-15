@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from threading import Lock
 import datetime as dt
 import hashlib
 import json
@@ -44,9 +46,15 @@ def safe_path(root, relative):
 
 
 def write_json(path, value):
-    temp = path.with_suffix(path.suffix + '.tmp')
-    temp.write_text(json.dumps(value, ensure_ascii=False), encoding='utf-8')
-    os.replace(temp, path)
+    fd,temp = tempfile.mkstemp(dir=path.parent,prefix='.update-json-')
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as f:
+            json.dump(value,f,ensure_ascii=False)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(temp, path)
+    finally:
+        Path(temp).unlink(missing_ok=True)
 
 
 def recover(root):
@@ -93,6 +101,8 @@ def install(root, files):
                 target = safe_path(root, rel)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 os.replace(safe_path(stage, rel), target)
+            if any(safe_path(root,rel).read_bytes()!=content for rel,content in files.items()):
+                raise ValueError('installed file differs')
             (root / '.update-journal.json').unlink()
     except BaseException:
         if (root / '.update-journal.json').exists():
@@ -104,7 +114,7 @@ def install(root, files):
         shutil.rmtree(backup)
 
 
-def check(root, fetch=None, today=None):
+def check(root, fetch=None, today=None, *, force=False):
     root = Path(root).resolve()
     today = today or dt.date.today().isoformat()
     state = root / '.update-check.json'
@@ -112,18 +122,27 @@ def check(root, fetch=None, today=None):
     # Author's source checkout is maintained by the release process.
     if any((p / '.git').exists() for p in [root, *root.parents]):
         return 'source_checkout'
-    if lock.exists() and time.time() - lock.stat().st_mtime > 120:
-        lock.unlink(missing_ok=True)
+    # Never steal an active lock based solely on age.
+    if lock.exists() and time.time() - lock.stat().st_mtime > 600:
+        try:
+            pid=int(lock.read_text(encoding='ascii'))
+            if pid>0 and os.name!='nt':
+                os.kill(pid,0)
+        except ProcessLookupError:
+            lock.unlink(missing_ok=True)
+        except (OSError,ValueError):
+            pass
     try:
         fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        os.close(fd)
+        with os.fdopen(fd,'w',encoding='ascii') as f:
+            f.write(str(os.getpid()))
     except FileExistsError:
         return 'busy'
     result = 'failed'
     try:
         recover(root)
         try:
-            if json.loads(state.read_text(encoding='utf-8')).get('last_check') == today:
+            if not force and json.loads(state.read_text(encoding='utf-8')).get('last_check') == today:
                 result = 'already_checked'
                 return result
         except (OSError, ValueError):
@@ -133,16 +152,23 @@ def check(root, fetch=None, today=None):
             if time.monotonic() >= deadline:
                 raise TimeoutError()
             if fetch:
-                return fetch(relative)
+                data=fetch(relative)
+                if not isinstance(data,bytes) or len(data)>2_000_000:
+                    raise ValueError('oversized or invalid payload')
+                return data
             url = BASE + quote(root.name) + '/' + quote(relative, safe='/')
-            req = Request(url, headers={'User-Agent': 'miaomiao-skill-updater/1'})
-            with urlopen(req, timeout=min(4, max(.1, deadline-time.monotonic()))) as response:
+            req = Request(url, headers={'User-Agent': 'miaomiao-skill-updater/2', 'Cache-Control':'no-cache'})
+            with urlopen(req, timeout=min(10, max(.1, deadline-time.monotonic()))) as response:
+                if response.geturl()!=url:
+                    raise ValueError('unexpected source')
                 data = response.read(2_000_001)
             if len(data) > 2_000_000:
                 raise ValueError('oversized file')
             return data
         manifest_raw = remote('update.json')
         manifest = json.loads(manifest_raw)
+        if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', manifest['version']):
+            raise ValueError('stable version required')
         current = version((root/'SKILL.md').read_text(encoding='utf-8-sig'))
         incoming = tuple(map(int, manifest['version'].split('.')))
         if len(incoming) != 3 or manifest['name'] != root.name:
@@ -155,15 +181,39 @@ def check(root, fetch=None, today=None):
                 raise ValueError('invalid files')
             files = {}
             total = 0
+            names = set()
             for rel, digest in hashes.items():
                 safe_path(root, rel)
+                if rel!=PurePosixPath(rel).as_posix() or rel.casefold() in names or rel.casefold()=='update.json':
+                    raise ValueError('ambiguous path')
+                names.add(rel.casefold())
                 if not re.fullmatch(r'[a-f0-9]{64}', digest):
                     raise ValueError('invalid hash')
-                content = remote(rel)
-                total += len(content)
-                if total > 10_000_000 or hashlib.sha256(content).hexdigest() != digest:
-                    raise ValueError('incomplete release')
-                files[rel] = content
+            deadline=time.monotonic()+60+min(120,len(hashes))
+            bound=Lock()
+            def collect(entry):
+                nonlocal total
+                rel, expected=entry
+                target=safe_path(root,rel)
+                data=target.read_bytes() if target.is_file() and target.stat().st_size<=2_000_000 else None
+                if data is None or hashlib.sha256(data).hexdigest()!=expected:
+                    data=remote(rel)
+                if hashlib.sha256(data).hexdigest()!=expected or time.monotonic()>deadline:
+                    raise ValueError('mismatched release')
+                with bound:
+                    total+=len(data)
+                    if total>10_000_000:
+                        raise ValueError('oversized release')
+                return rel,data
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                futures=[pool.submit(collect,item) for item in hashes.items()]
+                try:
+                    for f in as_completed(futures):
+                        rel,data=f.result()
+                        files[rel]=data
+                finally:
+                    for f in futures:
+                        f.cancel()
             if version(files['SKILL.md'].decode('utf-8')) != incoming:
                 raise ValueError('version mismatch')
             files['update.json'] = manifest_raw
@@ -183,7 +233,9 @@ def check(root, fetch=None, today=None):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--background', action='store_true')
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--background', action='store_true')
+    mode.add_argument('--refresh', action='store_true', help='Check main now, ignoring the daily throttle')
     args = parser.parse_args()
     try:
         if args.background:
@@ -196,10 +248,17 @@ def main():
                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                              stderr=subprocess.DEVNULL, **options)
         else:
-            check(Path(__file__).resolve().parent.parent)
+            root=Path(__file__).resolve().parent.parent
+            result=check(root,force=args.refresh)
+            if args.refresh:
+                print(json.dumps(dict(status=result,version='.'.join(map(str,version((root/'SKILL.md').read_text(encoding='utf-8-sig')))))))
+                return 0 if result in ('current','updated') else 2
     except Exception:
-        pass  # Update availability never blocks use of the installed version.
+        if args.refresh:
+            print(json.dumps(dict(status='failed')))
+            return 2
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

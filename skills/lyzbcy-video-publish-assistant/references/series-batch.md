@@ -1,6 +1,6 @@
 # 连续期发布
 
-在发布助手目录运行，传入已安装减脂日记模板的项目与批次清单目录。先查看本地回执，正式处理时把 status 改为 run。
+新批次先执行 `python scripts/series_fast.py 批次目录`。这条命令核对两份清单、一次性处理重复文件、读恢复锁并估算带宽。正式调用使用 [批次调度](batch-pipeline.md) 的 dispatch 入口。下方是旧版八平台模板的兼容操作，仅配套原项目脚本使用，不与新批次调度并用。
 
 ```powershell
 python scripts/series_batch.py status --project "<项目根目录>" --run "work/publish/<批次>"

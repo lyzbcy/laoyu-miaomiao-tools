@@ -4,7 +4,10 @@ from pathlib import Path
 import argparse, hashlib, json, shutil, struct, subprocess, sys
 
 LIMITS = {"douyin": 30, "bilibili": 80, "xiaohongshu": 20, "youtube": 100}
-RATIOS = {"4:3": (4, 3), "3:4": (3, 4), "16:9": (16, 9), "9:16": (9, 16)}
+# Extra routes are validated as local assets only; do not infer posting capability.
+EXTRA = frozenset("kuaishou wechat_channels weibo x tiktok zhihu dailymotion bluesky netease csdn".split())
+RATIOS = {"4:3": (4, 3), "3:4": (3, 4), "16:9": (16, 9), "9:16": (9, 16),
+          "1:1": (1, 1), "4:5": (4, 5), "3:2": (3, 2), "2.35:1": (47, 20)}
 
 def dimensions(path):
     with path.open("rb") as f:
@@ -87,10 +90,12 @@ def check(manifest_path):
     if not isinstance(platforms, dict) or not platforms:
         raise ValueError("Provide target platforms")
     for name, item in platforms.items():
-        if name not in LIMITS or not isinstance(item, dict):
+        if (name not in LIMITS and name not in EXTRA) or not isinstance(item, dict):
             raise ValueError("Unknown or invalid platform: " + str(name))
         title = item.get("title", "")
-        if not isinstance(title, str) or not title.strip() or len(title) > LIMITS[name]:
+        if not isinstance(title, str) or not title.strip():
+            raise ValueError(name+" requires a title")
+        if name in LIMITS and len(title) > LIMITS[name]:
             raise ValueError(f"{name} title must contain 1..{LIMITS[name]} characters (verify current page limits)")
         if not isinstance(item.get("description", ""), str):
             raise ValueError(name + " description must be text")
