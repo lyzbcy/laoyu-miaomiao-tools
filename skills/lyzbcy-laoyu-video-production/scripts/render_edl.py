@@ -147,9 +147,10 @@ def render(project, project_dir, output, width=720, height=1280, fps=30):
         command = ['ffmpeg', '-v', 'error', '-i', str(source)]
         if not has_audio:
             command += ['-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo']
-        vf = (f'trim=start={begin}:end={end},setpts=PTS-STARTPTS,'
+        # Snap once before trimming. Trimming first can leave fps without the final interval.
+        vf = (f'fps={fps},trim=start={begin}:end={end},setpts=PTS-STARTPTS,'
               f'scale={width}:{height}:force_original_aspect_ratio=decrease,'
-              f'pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,fps={fps},format=yuv420p')
+              f'pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,format=yuv420p')
         af = (f'atrim=start={begin if has_audio else 0}:duration={length},asetpts=PTS-STARTPTS,'
               f'aresample=48000,apad,atrim=duration={length},'
               f'afade=t=in:d=0.006,afade=t=out:st={max(0,length-.006)}:d=0.006')
@@ -157,6 +158,11 @@ def render(project, project_dir, output, width=720, height=1280, fps=30):
                     '-t', str(length), '-c:v', 'libx264', '-preset', 'fast', '-crf', '18',
                     '-c:a', 'pcm_s16le', str(piece)]
         run(command)
+        # One packet per encoded H.264 frame here. Fail before concat can conceal a short segment.
+        packets = run(['ffprobe', '-v', 'error', '-count_packets', '-select_streams', 'v:0',
+                       '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', str(piece)])
+        if int(packets.stdout.strip()) != round(length * fps):
+            raise ValueError(f'Segment {i} frame count differs from the EDL')
         pieces.append(piece)
     listing = output / 'concat.txt'
     listing.write_text(''.join("file '" + p.as_posix().replace("'", "'\\''") + "'\n" for p in pieces), encoding='utf-8')
@@ -197,13 +203,15 @@ def render(project, project_dir, output, width=720, height=1280, fps=30):
         command += ['-map', '0:v:0', '-map', '0:a:0']
     if not badge:
         command += ['-vf', 'subtitles=filename=captions.ass']
-    command += ['-c:v', 'libx264', '-preset', 'fast', '-crf', '18',
+    # Matroska segment timestamps use milliseconds. Preserve the EDL grid at the MP4 boundary.
+    command += ['-r', str(fps), '-fps_mode', 'cfr', '-c:v', 'libx264', '-preset', 'fast', '-crf', '18',
                 '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', str(final)]
     run(command, cwd=output)
     actual = probe(final)
     video = next(s for s in actual['streams'] if s['codec_type'] == 'video')
     assert (video['width'], video['height']) == (width, height)
-    assert abs(float(Fraction(video['avg_frame_rate'])) - fps) < .001
+    if abs(float(Fraction(video['avg_frame_rate'])) - fps) >= .001 or int(video.get('nb_frames', 0)) != round(edl['duration_seconds'] * fps):
+        raise ValueError('Final frame count or frame rate differs from the EDL')
     volume = mean_volume(final)
     if require_audio and (volume is None or volume < -80):
         raise ValueError('required final audio is silent')

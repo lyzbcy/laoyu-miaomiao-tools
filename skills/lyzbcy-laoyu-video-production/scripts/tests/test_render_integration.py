@@ -51,6 +51,28 @@ class RenderIntegrationTests(unittest.TestCase):
         self.assertGreater(result['mean_volume_db'],-80)
         self.assertIn('00:00:01,100', (self.out/'captions.srt').read_text(encoding='utf-8'))
 
+    def test_frame_grid_keeps_the_frames_around_a_cut(self):
+        result = render_edl.render(self.project, self.root, self.out, 160, 284, 30)
+
+        def count(path):
+            n = subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-count_frames',
+                                         '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', str(path)])
+            return int(n)
+
+        self.assertEqual([count(self.out / f'clip-{i:03d}.mkv') for i in range(2)], [30, 15])
+        self.assertEqual(count(result['final']), 45)
+        # Check the image at each boundary, too. A repeated last frame could hide the wrong cut.
+        def thumb(path, index):
+            vf = f'select=eq(n\\,{index}),crop=160:160:0:0,scale=48:48,format=gray'
+            return subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(path), '-vf', vf,
+                                            '-frames:v', '1', '-f', 'rawvideo', '-'])
+
+        for actual, original in ((0, 0), (29, 29), (30, 45), (44, 59)):
+            a, b = thumb(result['final'], actual), thumb(self.media, original)
+            self.assertEqual(len(a), 48*48)
+            self.assertEqual(len(a), len(b))
+            self.assertLess(sum(abs(x-y) for x, y in zip(a, b))/len(a), 3)
+
     def test_rollback_actually_renders_original_duration(self):
         self.project['candidates'][0]['approved']=False
         result=render_edl.render(self.project,self.root,self.out,160,284,30)

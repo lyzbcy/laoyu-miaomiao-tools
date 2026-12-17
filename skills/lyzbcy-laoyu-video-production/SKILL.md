@@ -2,7 +2,7 @@
 name: lyzbcy-laoyu-video-production
 description: 捞鱼风格视频制作与改版，适用于生活 vlog、真人口播、知识讲解、教学和产品/软件演示。用真实素材、视听节奏、动效、配音、封面与交付复盘形成可复用的视频流程；不替代软件开发或漫剧制作。
 metadata:
-  version: 0.14.32
+  version: 0.14.33
   source: https://raw.githubusercontent.com/lyzbcy/laoyu-miaomiao-tools/main/skills/lyzbcy-laoyu-video-production/SKILL.md
 ---
 
@@ -12,9 +12,11 @@ metadata:
 
 先读项目入口、采用版本和最新要求。局部改版只回到受影响阶段，复用已确认的表达和素材。
 
+相簿里的实况照片可能只导出了静态图。含手机相簿素材时，开剪前先[核对照片与配对视频](docs/footage.md#实况照片)，再定时间线。
+
 1. **建立证据。** 核实原素材能证明的事件，区分实录与示意。保留源文件和源时间映射，敏感画面按[隐私处理](docs/privacy.md)后再变换或输出。
 2. **先验表达，再批量制作。** 确定观众为何看、能看到什么结果。方案未定时，用实际素材做一段能检验关键表达的有声样片，再锁定剪辑、字幕、动效和声音。完整新片走[制作流程与证据账本](docs/workflow.md)。
-3. **验收最终产物。** 核对本次约定、事实、隐私和实际声画。需要封面时与成片分别验收。记录实际检查范围，用户采用后锁定对应版本。[导出与验收](docs/delivery.md)
+3. **验收最终产物。** 核对本次约定、事实、隐私和实际声画。有同版完整混音时[校验封装后对齐](docs/delivery.md#混音与成片对齐)。需要封面时与成片分别验收。记录实际检查范围，用户采用后锁定对应版本。[导出与验收](docs/delivery.md)
 4. **交付或续接投稿。** 交成片及必要重建资料。收到本次发布指令后，将已采用成片、封面、文案和同一项目账本交给 `lyzbcy-video-publish-assistant`。[交接与收尾](docs/run-summary.md)
 
 ## 按任务读取

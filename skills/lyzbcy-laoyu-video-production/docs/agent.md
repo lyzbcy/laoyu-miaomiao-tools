@@ -7,6 +7,7 @@
 | 制作 document、注意力安排、反馈决策和并行交接 | [document](document.md) |
 | 首秒留人、首帧封面、跨画幅排版、交给发布助手前校验文件 | [首帧与发布交接](frame-handoff.md) |
 | 素材事实、目录和时间轴 | [workflow](workflow.md) |
+| 手机相簿、Live Photo、只有照片或缺少配对视频 | [清点实况、取回动作、核对成片](footage.md#实况照片) |
 | 实拍为主的生活记录、旅行、纪念片：HLG 调色、竖屏素材、整片一个合成一条时间线、验收和收尾 | [实拍底片与整片合成](footage.md) |
 | 原版shotcraft/video-use实际调用、固定版本与合成验收 | [upstream](upstream.md) |
 | 自研镜头/EDL、按需本地转写与合成验收限制 | [integration](integration.md) |
@@ -22,7 +23,7 @@
 | 隐私遮罩：录屏文字；实拍里给路人打码的三层验收和时间规则 | [privacy](privacy.md) |
 | 原片声音检查、选曲/画面试听、配音服务、双语字幕与混音 | [audio](audio.md) |
 | 歌曲生成与许可、下载身份 | [music-generation](music-generation.md) |
-| 封面、导出与证据分层 | [delivery](delivery.md) |
+| 封面、导出、PCM 与 AAC 对齐、证据分层 | [delivery](delivery.md) |
 | 数据、流程、观点、聚焦、转场的可运行动效 | [motion](motion.md) |
 | 玻璃叠层、OpenMotion 分镜、.motion 结构与 MEP 试用 | [玻璃动效与代码式剪辑](reference-motion.md) |
 | 一首歌匀速放到底、全片踩点的整曲剪辑：量拍网格、重击镜头校准、成片逐项验收；给歌配双语歌词字幕：逐字时间两个来源互核、审计逐字检查；两个版本上下合成对比、各走一个声道 | [整曲按拍剪辑](song-grid.md) |
