@@ -1,0 +1,228 @@
+{
+  "schema": 1,
+  "kind": "fixture",
+  "timezone": "Asia/Shanghai",
+  "as_of": "2026-01-02T09:00:00+08:00",
+  "research": {
+    "provider": "Example",
+    "model_id": "fixture-model-01",
+    "evidence": "fixture",
+    "run_id": "fixture-six-v2",
+    "completed_at": "2026-01-02T08:57:00+08:00"
+  },
+  "items": [
+    {
+      "title": "字幕时间轴可导出",
+      "fact": "新增字幕时间轴导出，示例支持按句对齐。",
+      "keywords": [
+        "字幕",
+        "时间轴"
+      ],
+      "icon": "video",
+      "event_at": "2026-01-02T07:00:00+08:00",
+      "source": {
+        "url": "https://updates.example.org/releases/fictional-1",
+        "publisher": "虚构发布方",
+        "verified": true
+      },
+      "discovery": {
+        "method": "榜单",
+        "platform": "合成演示",
+        "observed_at": "2026-01-02T08:25:00+08:00",
+        "board": "示例榜",
+        "rank": 1,
+        "evidence_ref": "https://updates.example.org/ranking/demo"
+      },
+      "impacts": {
+        "opc": {
+          "kind": "inference",
+          "text": "先比较外包字幕和自行校对的成本。"
+        },
+        "creator": {
+          "kind": "inference",
+          "text": "可减少反复录字幕的时间，仍需检查断句。"
+        },
+        "enthusiast": {
+          "kind": "inference",
+          "text": "有兴趣可用同一段录音做前后对照。"
+        }
+      }
+    },
+    {
+      "title": "小模型有可量化权重",
+      "fact": "作者放出可在小型设备运行的假设版本。",
+      "keywords": [
+        "小模型",
+        "本地跑"
+      ],
+      "icon": "model",
+      "event_at": "2026-01-02T07:00:00+08:00",
+      "source": {
+        "url": "https://updates.example.org/releases/fictional-2",
+        "publisher": "虚构发布方",
+        "verified": true
+      },
+      "discovery": {
+        "method": "站内搜索",
+        "platform": "合成演示",
+        "observed_at": "2026-01-02T08:25:00+08:00"
+      },
+      "impacts": {
+        "opc": {
+          "kind": "inference",
+          "text": "离线部署能否省钱仍要看机器和负载。"
+        },
+        "creator": {
+          "kind": "none",
+          "text": "对短片工作流暂无直接影响。"
+        },
+        "enthusiast": {
+          "kind": "inference",
+          "text": "可挑一项任务实测速度和占用。"
+        }
+      }
+    },
+    {
+      "title": "图像工具提供对照预览",
+      "fact": "示例新增两种结果并排查看的入口。",
+      "keywords": [
+        "图像",
+        "对照"
+      ],
+      "icon": "image",
+      "event_at": "2026-01-02T07:00:00+08:00",
+      "source": {
+        "url": "https://updates.example.org/releases/fictional-3",
+        "publisher": "虚构发布方",
+        "verified": true
+      },
+      "discovery": {
+        "method": "榜单",
+        "platform": "合成演示",
+        "observed_at": "2026-01-02T08:25:00+08:00",
+        "board": "示例榜",
+        "rank": 3,
+        "evidence_ref": "https://updates.example.org/ranking/demo"
+      },
+      "impacts": {
+        "opc": {
+          "kind": "inference",
+          "text": "可把对照截图放进交付验收。"
+        },
+        "creator": {
+          "kind": "inference",
+          "text": "更容易给客户展示两套封面取舍。"
+        },
+        "enthusiast": {
+          "kind": "unknown",
+          "text": "不确定不同设备是否同时支持。"
+        }
+      }
+    },
+    {
+      "title": "单段录音输出杂音检测",
+      "fact": "虚构示例增加了人声噪音分段报告。",
+      "keywords": [
+        "人声",
+        "分段"
+      ],
+      "icon": "audio",
+      "event_at": "2026-01-02T07:00:00+08:00",
+      "source": {
+        "url": "https://updates.example.org/releases/fictional-4",
+        "publisher": "虚构发布方",
+        "verified": true
+      },
+      "discovery": {
+        "method": "站内搜索",
+        "platform": "合成演示",
+        "observed_at": "2026-01-02T08:25:00+08:00"
+      },
+      "impacts": {
+        "opc": {
+          "kind": "inference",
+          "text": "方便把质检和返工分开记账。"
+        },
+        "creator": {
+          "kind": "inference",
+          "text": "能先找出哪一段需要重新录。"
+        },
+        "enthusiast": {
+          "kind": "inference",
+          "text": "长期准确率没有可对照样本。"
+        }
+      }
+    },
+    {
+      "title": "工具更新了本地导出",
+      "fact": "作者在合成公告中示范了新导出入口。",
+      "keywords": [
+        "导出",
+        "工具"
+      ],
+      "icon": "tools",
+      "event_at": "2026-01-02T07:00:00+08:00",
+      "source": {
+        "url": "https://updates.example.org/releases/fictional-5",
+        "publisher": "虚构发布方",
+        "verified": true
+      },
+      "discovery": {
+        "method": "榜单",
+        "platform": "合成演示",
+        "observed_at": "2026-01-02T08:25:00+08:00",
+        "board": "示例榜",
+        "rank": 5,
+        "evidence_ref": "https://updates.example.org/ranking/demo"
+      },
+      "impacts": {
+        "opc": {
+          "kind": "inference",
+          "text": "交付前多一个可选备份路径。"
+        },
+        "creator": {
+          "kind": "inference",
+          "text": "可先拿十秒短片确认分辨率。"
+        },
+        "enthusiast": {
+          "kind": "none",
+          "text": "对已有插件暂无直接影响。"
+        }
+      }
+    },
+    {
+      "title": "软件账单增加筛选",
+      "fact": "假设服务支持按不同业务标签筛选。",
+      "keywords": [
+        "账单",
+        "筛选"
+      ],
+      "icon": "business",
+      "event_at": "2026-01-02T07:00:00+08:00",
+      "source": {
+        "url": "https://updates.example.org/releases/fictional-6",
+        "publisher": "虚构发布方",
+        "verified": true
+      },
+      "discovery": {
+        "method": "编辑精选",
+        "platform": "示例编辑",
+        "observed_at": "2026-01-02T08:25:00+08:00"
+      },
+      "impacts": {
+        "opc": {
+          "kind": "inference",
+          "text": "可能省去月底分项目反算的步骤。"
+        },
+        "creator": {
+          "kind": "inference",
+          "text": "不确定是否兼容现有合作方。"
+        },
+        "enthusiast": {
+          "kind": "none",
+          "text": "暂无需要迁移的理由。"
+        }
+      }
+    }
+  ]
+}

@@ -671,13 +671,13 @@
   <div class="field"><div class="label">本次更新</div><p>第一秒用动作提出问题，后续镜头接住。作者选首帧作封面时，按原图层重排不同画幅，核实无损首帧、导出图与投稿文件。存档和复查分开，避免换片后继续使用旧封面。</p></div>
   </article>
   <article class="skill skill-detail" id="lyzbcy-group-ai-digest" data-name="lyzbcy-group-ai-digest" data-title="群聊 AI 看点" data-grad="linear-gradient(130deg,#163438,#16756b 72%,#96c4ab)">
-    <div class="skill-head"><span class="emoji">🗞️</span><h3>群聊 AI 看点</h3><span class="ver">社群运营 · v0.1.0</span></div>
-    <p class="skill-tag">把榜单上的热闹，变成群友今天可以试的一件事。</p>
-    <div class="field"><div class="label">它能做什么</div><p>从榜单、作者动态找线索，回官方原文核实事件时间。按群兴趣筛出 0–2 条，列出可以怎么试和来源链接。没有可靠更新就不出稿。</p></div>
+    <div class="skill-head"><span class="emoji">🗞️</span><h3>群聊 AI 看点</h3><span class="ver">社群运营 · v0.2.0</span></div>
+    <p class="skill-tag">看放射全览，或在手机上逐条看。每条新闻都说清楚它跟谁有关。</p>
+    <div class="field"><div class="label">它能做什么</div><p>从榜单、作者动态找线索，回官方原文核实事件时间。短稿按群筛选；还可本机绘制放射全览和手机长图，每条新闻给出 OPC、短视频博主、AI 爱好者的影响，区分事实和推断。保留来源清单。</p></div>
     <div class="field"><div class="label">适合 / 边界</div><p>群配置仅存在仓库外的本机 JSON。只生成预览，不自动发群，也不改好友续火花排程。</p></div>
     <div class="field"><div class="label">怎么用</div><div class="prompt-box">为我的读者群核实近 24 小时 AI 资讯，每群最多两条。先给我预览，并附发现路径与原文。</div></div>
-    <div class="field"><div class="label">怎么安装</div><p>下载并解压到 Agent skills 目录，按 SKILL.md 在仓库外创建私有配置。仅需 Python 3.9+。</p></div>
-    <div class="dl-row"><a class="btn btn-zip" id="dl-lyzbcy-group-ai-digest" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.75.0/lyzbcy-group-ai-digest.zip">📦 下载 lyzbcy-group-ai-digest.zip</a><a class="btn btn-src" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/tree/main/skills/lyzbcy-group-ai-digest">查看源码</a></div>
+    <div class="field"><div class="label">怎么安装</div><p>下载并解压到 Agent skills 目录，按 SKILL.md 在仓库外创建私有配置。短稿仅需 Python 3.9+；出图另需 Pillow 和中文字体。</p></div>
+    <div class="dl-row"><a class="btn btn-zip" id="dl-lyzbcy-group-ai-digest" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.76.0/lyzbcy-group-ai-digest.zip">📦 下载 lyzbcy-group-ai-digest.zip</a><a class="btn btn-src" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/tree/main/skills/lyzbcy-group-ai-digest">查看源码</a></div>
   </article>
   <!-- 捞鱼风格PPT -->
   <article class="skill skill-detail" id="lyzbcy-laoyu-ppt" data-name="lyzbcy-laoyu-ppt" data-title="捞鱼风格PPT" data-grad="linear-gradient(135deg,#0c302b 0%,#2455a9 62%,#ffdf72 100%)">
@@ -705,7 +705,7 @@
     <p><b>GLM-5.3 ZCode 隔离评测默认关闭：</b>它可能影响通用任务的灵活性。AI 认为可能需要时必须先询问用户；只有用户把 <code>请使用 LYZBCY 虚拟环境测试</code> 作为明确启用指令后才能运行，引用、讨论或近义表达都不算授权。</p>
     <p style="color:var(--muted);font-size:.92rem">下载链接是 GitHub Releases 直链：</p>
     <ul style="color:var(--muted);font-size:.9rem;margin:6px 0 0">
-      <li>lyzbcy-group-ai-digest：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.75.0/lyzbcy-group-ai-digest.zip</code></li>
+      <li>lyzbcy-group-ai-digest：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.76.0/lyzbcy-group-ai-digest.zip</code></li>
       <li>lyzbcy-laoyu-ppt：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.61.0/lyzbcy-laoyu-ppt.zip</code></li>
       <li>lyzbcy-laoyu-video-production：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.73.0/lyzbcy-laoyu-video-production.zip</code></li>
       <li>lyzbcy-video-publish-assistant：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.74.0/lyzbcy-video-publish-assistant.zip</code></li>
@@ -762,9 +762,10 @@
 // —— 强制刷新组件配置（发布时与 docs/version.json 同步修改）——
 window.__FR__ = {
   id: 'laoyu-miaomiao-tools',
-  version: '2026.12.18-1',
+  version: '2026.12.18-2',
   registry: 'version.json',
   changelog: [
+    "2026-12-18 群聊 AI 看点 v0.2.0：增加放射全览、手机长图和逐条三类读者影响；按来源及当次回执验收，仍只预览。下载包 v1.76.0。",
     "2026-12-18 群聊 AI 看点 v0.1.0：核实近 24 小时原文、按群兴趣备稿；配置留本地，只生成预览。下载包 v1.75.0。",
     "2026-12-15 视频发布助手 v1.4.1 从第一次显示的作品 ID 开始防止串稿。YouTube 传完文件后，其他站可继续上传。下载包 v1.74.0。",
     "2026-12-15 捞鱼风格视频制作 v0.14.32 新增首帧多画幅交接与文件核对。下载包 v1.73.0。",
@@ -893,7 +894,7 @@ window.__FR__ = {
 <script>
 // release 直链填入（push 后由部署脚本/手动更新 tag）
 const RELEASES = {
-  "lyzbcy-group-ai-digest": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.75.0/lyzbcy-group-ai-digest.zip",
+  "lyzbcy-group-ai-digest": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.76.0/lyzbcy-group-ai-digest.zip",
   "lyzbcy-laoyu-ppt": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.61.0/lyzbcy-laoyu-ppt.zip",
   "fitness-tracker": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.59.0/lyzbcy-fitness-tracker.zip",
   "shared-regression": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.32.0/lyzbcy-shared-regression.zip",
@@ -1039,8 +1040,8 @@ function copyForAI(){
    - 安装：解压整个目录到 Agent skills，使用本机可用演示工具。
    - 下载：${RELEASES['lyzbcy-laoyu-ppt']}
 
-17) lyzbcy-group-ai-digest（群聊 AI 看点 · v0.1.0）
-   - 核实原文、按群备稿；本地私有 JSON，只预览。
+17) lyzbcy-group-ai-digest（群聊 AI 看点 · v0.2.0）
+   - 核实原文、按群备稿；放射全览、手机长图及逐条受众分析。只预览。
    - 下载：${RELEASES['lyzbcy-group-ai-digest']}
 
 仓库：https://github.com/lyzbcy/laoyu-miaomiao-tools
