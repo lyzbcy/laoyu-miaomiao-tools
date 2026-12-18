@@ -119,7 +119,7 @@ def verify_research_receipt(receipt,key,raw,now):
         raise ValueError("research receipt not fresh")
 
 
-def validated(raw, now, receipt=None, key=None):
+def batch_header(raw, now, receipt=None, key=None):
     if not isinstance(raw, dict) or raw.get("schema") != 1 or raw.get("kind") not in BATCH_SCOPE:
         raise ValueError("batch schema or kind invalid")
     env = raw["research"]
@@ -141,6 +141,14 @@ def validated(raw, now, receipt=None, key=None):
         if as_of.astimezone(tz).date()!=now.astimezone(tz).date() or not timedelta(0)<=now-as_of<=timedelta(hours=12):
             raise ValueError("not a current-day batch in configured timezone")
         verify_research_receipt(receipt,key,raw,now)
+    return {"kind":raw["kind"],"as_of":as_of.astimezone(tz).isoformat(),"retrieval_verified":raw["kind"]=="live","date":as_of.astimezone(tz).date().isoformat(),
+            "research":{"provider":provider,"model_id":model,"run_id":run_id,"evidence":env.get("evidence","fixture"),
+                        "completed_at":generated.isoformat()}}
+
+
+def validated(raw, now, receipt=None, key=None):
+    header = batch_header(raw, now, receipt, key)
+    as_of = timestamp(header["as_of"])
     rows = raw["items"]
     if not isinstance(rows, list) or not 1 <= len(rows) <= 6:
         raise ValueError("expected 1–6 individually sourced news stories; no content means no PNG")
@@ -201,9 +209,7 @@ def validated(raw, now, receipt=None, key=None):
             claims[key] = {"kind":kind, "text":field(v["text"], 25, key)}
         result.append({"title":title,"event_at":event.isoformat(),"fact":fact,"keywords":keys,
                        "discovery":entry,"source":{"url":primary,"publisher":publisher},"icon":icon,"impacts":claims})
-    return {"kind":raw["kind"],"as_of":as_of.astimezone(tz).isoformat(),"retrieval_verified":raw["kind"]=="live","date":as_of.astimezone(tz).date().isoformat(),
-            "research":{"provider":provider,"model_id":model,"run_id":run_id,"evidence":env.get("evidence","fixture"),
-                        "completed_at":generated.isoformat()},"items":result}
+    return {**header, "items":result}
 
 
 def wrap(draw, text, font, maxwidth, maxlines):

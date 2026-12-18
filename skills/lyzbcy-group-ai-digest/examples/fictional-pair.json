@@ -1,0 +1,444 @@
+{
+  "schema": 1,
+  "kind": "fixture",
+  "timezone": "Asia/Shanghai",
+  "as_of": "2026-01-02T09:00:00+08:00",
+  "research": {
+    "provider": "Example",
+    "model_id": "fixture-model-01",
+    "evidence": "fixture",
+    "run_id": "fictional-pair",
+    "completed_at": "2026-01-02T08:57:00+08:00"
+  },
+  "boards": [
+    {
+      "platform": "虚构甲站",
+      "metric": "评论数",
+      "observed_at": "2026-01-02T08:45:00+08:00",
+      "scope": "sample",
+      "evidence_ref": "https://feeds.example.org/demo/0",
+      "entries": [
+        {
+          "area": "视频",
+          "title": "字幕导出保留时间轴",
+          "fact": "仅支持单轨普通话",
+          "publisher": "虚构实验室",
+          "event_at": "2026-01-02T07:10:00+08:00",
+          "url": "https://updates.example.org/fiction/0/0",
+          "verified": true,
+          "value": 84,
+          "focus": {
+            "change": "按句导出时间码",
+            "condition": "双语重叠字幕未覆盖",
+            "impact": "可少一次手工对轴",
+            "people": [
+              {
+                "who": "教程博主",
+                "context": "口播停顿让字幕提前",
+                "action": "抽查开头中段结尾三处"
+              },
+              {
+                "who": "接单剪辑师",
+                "context": "客户临时改最后一句",
+                "action": "替换末句核对片尾帧"
+              },
+              {
+                "who": "独立讲师",
+                "context": "导课件还需字幕文本",
+                "action": "导出一节课测换行"
+              }
+            ]
+          }
+        },
+        {
+          "area": "音频",
+          "title": "去噪可保留环境声",
+          "fact": "只对双声道录音开放",
+          "publisher": "虚构实验室",
+          "event_at": "2026-01-02T07:10:00+08:00",
+          "url": "https://updates.example.org/fiction/0/1",
+          "verified": true,
+          "value": 77,
+          "focus": {
+            "change": "新增背景声保留滑杆",
+            "condition": "样片仅覆盖室内对话",
+            "impact": "现场声音可更自然",
+            "people": [
+              {
+                "who": "探店博主",
+                "context": "炉火声也被识别为噪声",
+                "action": "留五秒厨房原声对比"
+              },
+              {
+                "who": "访谈剪辑师",
+                "context": "掌声容易盖住尾音",
+                "action": "分两档试听掌声处"
+              }
+            ]
+          }
+        },
+        {
+          "area": "办公",
+          "title": "表格新增异常行标记",
+          "fact": "先识别日期与金额格式",
+          "publisher": "虚构实验室",
+          "event_at": "2026-01-02T07:10:00+08:00",
+          "url": "https://updates.example.org/fiction/0/2",
+          "verified": true,
+          "value": 70,
+          "focus": {
+            "change": "订单导入时自动标色",
+            "condition": "不能判断交易是否真实",
+            "impact": "对账时可先筛异常行",
+            "people": [
+              {
+                "who": "单人公司",
+                "context": "跨月单据日期易混",
+                "action": "拿月底三笔订单复核"
+              },
+              {
+                "who": "出纳",
+                "context": "退款行带负数",
+                "action": "单列两笔退款测误报"
+              },
+              {
+                "who": "店主",
+                "context": "小数点位置偶有错位",
+                "action": "导入三张手写小票核价"
+              }
+            ]
+          }
+        },
+        {
+          "area": "模型",
+          "title": "离线识图包缩小",
+          "fact": "测试机型限两款",
+          "publisher": "虚构实验室",
+          "event_at": "2026-01-02T07:10:00+08:00",
+          "url": "https://updates.example.org/fiction/0/3",
+          "verified": true,
+          "value": 63,
+          "focus": {
+            "change": "低内存模式开放",
+            "condition": "首轮加载时间未公布",
+            "impact": "出门演示可减少联网",
+            "people": [
+              {
+                "who": "学生",
+                "context": "教室网络时断时续",
+                "action": "断网识别十张实验图"
+              },
+              {
+                "who": "开发者",
+                "context": "旧机可能内存溢出",
+                "action": "记录冷启动峰值"
+              }
+            ]
+          }
+        },
+        {
+          "area": "文本",
+          "title": "长稿增加术语锁定",
+          "fact": "每次可传一份词表",
+          "publisher": "虚构实验室",
+          "event_at": "2026-01-02T07:10:00+08:00",
+          "url": "https://updates.example.org/fiction/0/4",
+          "verified": true,
+          "value": 56
+        },
+        {
+          "area": "数据",
+          "title": "图表配色支持预览",
+          "fact": "仅导出静态图",
+          "publisher": "虚构实验室",
+          "event_at": "2026-01-02T07:10:00+08:00",
+          "url": "https://updates.example.org/fiction/0/5",
+          "verified": true,
+          "value": 49
+        },
+        {
+          "area": "翻译",
+          "title": "会议字幕可选方言",
+          "fact": "仍在小范围试用",
+          "publisher": "虚构实验室",
+          "event_at": "2026-01-02T07:10:00+08:00",
+          "url": "https://updates.example.org/fiction/0/6",
+          "verified": true,
+          "value": 42
+        },
+        {
+          "area": "图像",
+          "title": "线稿能分层导出",
+          "fact": "只支持两层",
+          "publisher": "虚构实验室",
+          "event_at": "2026-01-02T07:10:00+08:00",
+          "url": "https://updates.example.org/fiction/0/7",
+          "verified": true,
+          "value": 35
+        },
+        {
+          "area": "协作",
+          "title": "草稿可逐段批注",
+          "fact": "访客只读",
+          "publisher": "虚构实验室",
+          "event_at": "2026-01-02T07:10:00+08:00",
+          "url": "https://updates.example.org/fiction/0/8",
+          "verified": true,
+          "value": 28
+        },
+        {
+          "area": "语音",
+          "title": "新语速档位上线",
+          "fact": "不适用克隆音色",
+          "publisher": "虚构实验室",
+          "event_at": "2026-01-02T07:10:00+08:00",
+          "url": "https://updates.example.org/fiction/0/9",
+          "verified": true,
+          "value": 21
+        },
+        {
+          "area": "编程",
+          "title": "编辑器能离线补全",
+          "fact": "仅本地项目",
+          "publisher": "虚构实验室",
+          "event_at": "2026-01-02T07:10:00+08:00",
+          "url": "https://updates.example.org/fiction/0/10",
+          "verified": true,
+          "value": 14
+        },
+        {
+          "area": "设计",
+          "title": "批量换底色开放",
+          "fact": "需统一画幅",
+          "publisher": "虚构实验室",
+          "event_at": "2026-01-02T07:10:00+08:00",
+          "url": "https://updates.example.org/fiction/0/11",
+          "verified": true,
+          "value": 7
+        }
+      ]
+    },
+    {
+      "platform": "虚构乙站",
+      "metric": "浏览量",
+      "observed_at": "2026-01-02T08:45:00+08:00",
+      "scope": "sample",
+      "evidence_ref": "https://feeds.example.org/demo/1",
+      "entries": [
+        {
+          "area": "计费",
+          "title": "接口开始单列重试费",
+          "fact": "只统计付费请求",
+          "publisher": "虚构实验室",
+          "event_at": "2026-01-02T07:10:00+08:00",
+          "url": "https://updates.example.org/fiction/1/0",
+          "verified": true,
+          "value": 168,
+          "focus": {
+            "change": "账单分开列重试次数",
+            "condition": "计价单价保持原值",
+            "impact": "报价可估算失败成本",
+            "people": [
+              {
+                "who": "单人公司",
+                "context": "重跑成本由自己承担",
+                "action": "把重试金额计入报价"
+              },
+              {
+                "who": "工具作者",
+                "context": "限流可能引发连环请求",
+                "action": "模拟超时核对次数"
+              },
+              {
+                "who": "财务",
+                "context": "月账单与请求数对不上",
+                "action": "按任务号归并后复算"
+              }
+            ]
+          }
+        },
+        {
+          "area": "版权",
+          "title": "素材页新增授权标签",
+          "fact": "只标明商用适用范围",
+          "publisher": "虚构实验室",
+          "event_at": "2026-01-02T07:10:00+08:00",
+          "url": "https://updates.example.org/fiction/1/1",
+          "verified": true,
+          "value": 154,
+          "focus": {
+            "change": "新增授权范围筛选",
+            "condition": "历史下载须查旧条款",
+            "impact": "交付前可缩小核查范围",
+            "people": [
+              {
+                "who": "电商美工",
+                "context": "同图投多个渠道",
+                "action": "存下授权页核对渠道"
+              },
+              {
+                "who": "工作室",
+                "context": "客户要拿源文件二次改",
+                "action": "查是否允许再授权"
+              }
+            ]
+          }
+        },
+        {
+          "area": "剪辑",
+          "title": "多机位自动对时",
+          "fact": "各机位要有同段声音",
+          "publisher": "虚构实验室",
+          "event_at": "2026-01-02T07:10:00+08:00",
+          "url": "https://updates.example.org/fiction/1/2",
+          "verified": true,
+          "value": 140,
+          "focus": {
+            "change": "支持三路录音找同步点",
+            "condition": "静音机位须手工对齐",
+            "impact": "多人节目可少找切点",
+            "people": [
+              {
+                "who": "播客团队",
+                "context": "访谈相机中途换电池",
+                "action": "对比重启后的口型"
+              },
+              {
+                "who": "婚礼摄像",
+                "context": "远景机位没收音",
+                "action": "保留拍手画面作参考"
+              },
+              {
+                "who": "课程制作人",
+                "context": "屏幕录制没有环境声",
+                "action": "给录屏加参考音轨"
+              }
+            ]
+          }
+        },
+        {
+          "area": "隐私",
+          "title": "录屏可隐藏通知",
+          "fact": "外接屏幕需单独设置",
+          "publisher": "虚构实验室",
+          "event_at": "2026-01-02T07:10:00+08:00",
+          "url": "https://updates.example.org/fiction/1/3",
+          "verified": true,
+          "value": 126,
+          "focus": {
+            "change": "屏幕共享增加遮挡选项",
+            "condition": "暂时不覆盖扩展屏",
+            "impact": "直播误露私信风险可降",
+            "people": [
+              {
+                "who": "主播",
+                "context": "弹窗在副屏出现",
+                "action": "测试横幅能否上直播画面"
+              },
+              {
+                "who": "讲师",
+                "context": "投影仪是第二块屏幕",
+                "action": "先发模拟通知检查投影"
+              }
+            ]
+          }
+        },
+        {
+          "area": "硬件",
+          "title": "摄像头支持跟焦",
+          "fact": "桌面端需升级固件",
+          "publisher": "虚构实验室",
+          "event_at": "2026-01-02T07:10:00+08:00",
+          "url": "https://updates.example.org/fiction/1/4",
+          "verified": true,
+          "value": 112
+        },
+        {
+          "area": "检索",
+          "title": "文档能按页定位",
+          "fact": "仅限带文本层文件",
+          "publisher": "虚构实验室",
+          "event_at": "2026-01-02T07:10:00+08:00",
+          "url": "https://updates.example.org/fiction/1/5",
+          "verified": true,
+          "value": 98
+        },
+        {
+          "area": "客服",
+          "title": "机器人支持转人工",
+          "fact": "需先设置值班时间",
+          "publisher": "虚构实验室",
+          "event_at": "2026-01-02T07:10:00+08:00",
+          "url": "https://updates.example.org/fiction/1/6",
+          "verified": true,
+          "value": 84
+        },
+        {
+          "area": "开发",
+          "title": "测试环境能回放请求",
+          "fact": "默认不保存正文",
+          "publisher": "虚构实验室",
+          "event_at": "2026-01-02T07:10:00+08:00",
+          "url": "https://updates.example.org/fiction/1/7",
+          "verified": true,
+          "value": 70
+        },
+        {
+          "area": "教育",
+          "title": "错题支持按知识点合并",
+          "fact": "仅覆盖代数题",
+          "publisher": "虚构实验室",
+          "event_at": "2026-01-02T07:10:00+08:00",
+          "url": "https://updates.example.org/fiction/1/8",
+          "verified": true,
+          "value": 56
+        },
+        {
+          "area": "建模",
+          "title": "材质库支持本地收藏",
+          "fact": "预览文件不含贴图",
+          "publisher": "虚构实验室",
+          "event_at": "2026-01-02T07:10:00+08:00",
+          "url": "https://updates.example.org/fiction/1/9",
+          "verified": true,
+          "value": 42
+        },
+        {
+          "area": "商业",
+          "title": "团队版可设消费提醒",
+          "fact": "提醒不会中断调用",
+          "publisher": "虚构实验室",
+          "event_at": "2026-01-02T07:10:00+08:00",
+          "url": "https://updates.example.org/fiction/1/10",
+          "verified": true,
+          "value": 28
+        },
+        {
+          "area": "音乐",
+          "title": "伴奏可切分小节",
+          "fact": "限固定节拍音轨",
+          "publisher": "虚构实验室",
+          "event_at": "2026-01-02T07:10:00+08:00",
+          "url": "https://updates.example.org/fiction/1/11",
+          "verified": true,
+          "value": 14
+        }
+      ]
+    }
+  ],
+  "light": {
+    "url": "https://updates.example.org/fiction/0/0",
+    "hook": "我还没说，",
+    "punch": "字幕先笑了",
+    "aside": "谁又抢了我的台词？",
+    "question": "导出后，字幕",
+    "question_end": "还能对上口型吗？",
+    "before": "单轨普通话样片",
+    "result": "逐句保留时间码",
+    "after": "换成双语重叠字幕",
+    "contrast": "暂时没有测试结果",
+    "limit": "时间码记录了起止点，停顿和换行还要用自己的素材检查。",
+    "takeaway": "先听十秒，再决定要不要整段换。",
+    "action": "挑一句中间带停顿的口播，导出后核对首尾两帧。"
+  }
+}
