@@ -1,12 +1,13 @@
 {
   "name": "lyzbcy-group-ai-digest",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "sha256": {
-    "CHANGELOG.md": "6ba4dded7151cf1344bde207de15cdcc49c7eb4e6bed47163cd7da489e96f735",
-    "SKILL.md": "1d6b420c2ecef7e07d425b1c0be46d5ec095cecab14697a8613fccc05ec546be",
+    "CHANGELOG.md": "713a9717ebc9c57ff030a9a5aa0c2c001819399676e144d2d44e80e205af2d14",
+    "SKILL.md": "1717c31d1b7984cfbb37b4464736485377d4a08de45ce42a14af5a4e90d2c594",
     "examples/fictional-report.json": "2d96fbe945ae9c408b295bfb4f822a86f2d0905e33a010c48dd812d08e0978e9",
+    "references/compact-map.md": "3643be7f6b3b49ac62f8f2d229fea72a8ea25f3ca2f6062771c0bbdc779d6a70",
     "references/input.md": "d5c0db78b7ab164658df0d63eb0a4302a339a256d3462f8da2f0ec2ec4e7b454",
-    "references/radial.md": "0abab6a89c3dabffa99a9164ae83f19b8957cd3dff8dc82493532e96e5f9bb1e",
+    "references/radial.md": "e1dfa5d100a5e8479c001dbf0b598a7e4e726012256e463207b9e91be50f21cc",
     "scripts/preview.py": "c15f38f5282765cc2d10c265feb409305e4d9a0ae2800be76419b6bf871cd6a8",
     "scripts/render_radial.py": "6328b61ad397863b048fd396e1a090bd2ad0ce653450801db5548820ed879132",
     "tests/test_preview.py": "acf5949d18683a0aeb1a58ab0846e959f8952ec147645d2e49603c2c93ee22f3",
