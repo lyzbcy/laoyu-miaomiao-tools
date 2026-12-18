@@ -1,16 +1,23 @@
 {
   "name": "lyzbcy-group-ai-digest",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "sha256": {
-    "CHANGELOG.md": "713a9717ebc9c57ff030a9a5aa0c2c001819399676e144d2d44e80e205af2d14",
-    "SKILL.md": "1717c31d1b7984cfbb37b4464736485377d4a08de45ce42a14af5a4e90d2c594",
+    "CHANGELOG.md": "6f7e0938257da97e13c995b4678eeec72083500e82cf98c029a46d16e4a31b8f",
+    "SKILL.md": "47600521bede50aa5ccf5fbf65b048163d4332c1a2d60261e1448f57e04f7cbe",
+    "examples/fictional-board.json": "b30ab200836ca8f8e6a8a822fa27e6625b604cf01d53f7be33bb4accc0b9ac3b",
     "examples/fictional-report.json": "2d96fbe945ae9c408b295bfb4f822a86f2d0905e33a010c48dd812d08e0978e9",
     "references/compact-map.md": "3643be7f6b3b49ac62f8f2d229fea72a8ea25f3ca2f6062771c0bbdc779d6a70",
+    "references/image-retention.md": "efb31a90821cbed60ad93dce7fb4501a48d44499930267319a43623d89c749ae",
     "references/input.md": "d5c0db78b7ab164658df0d63eb0a4302a339a256d3462f8da2f0ec2ec4e7b454",
     "references/radial.md": "e1dfa5d100a5e8479c001dbf0b598a7e4e726012256e463207b9e91be50f21cc",
+    "references/two-section.md": "97b64812c422b7b487ab8fdc510e3e2778c77eb06d9b908016efb6c0aaa5abcd",
     "scripts/preview.py": "c15f38f5282765cc2d10c265feb409305e4d9a0ae2800be76419b6bf871cd6a8",
+    "scripts/render_board.py": "265603cbe1335c55393e753fb0b84091da984371d72fc6b1df50d831459c672b",
     "scripts/render_radial.py": "6328b61ad397863b048fd396e1a090bd2ad0ce653450801db5548820ed879132",
+    "scripts/retain_images.py": "6fff2bdc69378d987faadf0f6f888ac46106dd3e63a66b905dfc3b71d288cab7",
+    "tests/test_board.py": "a2be8c13b24c300a68bed81d07c20ddd2f72d48e57857c4b8156831e826ce980",
     "tests/test_preview.py": "acf5949d18683a0aeb1a58ab0846e959f8952ec147645d2e49603c2c93ee22f3",
-    "tests/test_radial.py": "302773406c85c3e83a2e65c49f0ce0058740e8e26960a6f57da74887c2364124"
+    "tests/test_radial.py": "302773406c85c3e83a2e65c49f0ce0058740e8e26960a6f57da74887c2364124",
+    "tests/test_retain_images.py": "b03dbb533033dfb4c373d1be846b6abfa8705ffbfaa4b22421bf0d266abf3d33"
   }
 }
