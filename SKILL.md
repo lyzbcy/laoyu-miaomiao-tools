@@ -17,6 +17,8 @@ Python标准库、Kimi WebBridge/Curl、Node合成DOM回放；各skill独立版�
 
 ## 当前状态
 
+2026-12-18 群聊 AI 看点 v0.1.0：核实近 24 小时原文、按群兴趣备稿；配置留本地，只生成预览。下载包 v1.75.0。
+
 2026-12-15 发布助手 1.4.1，下载包 v1.74.0，站点 2026.12.15-3。首次看到作品 ID 就锁定原稿。YouTube 传输和版权检查分开，接入条件见发布助手 references/studio-schedule.md。定时回执与到点公开分别核验。
 
 2026-12-15 捞鱼风格视频制作 0.14.32，下载包 v1.73.0，站点 2026.12.15-2。首帧与多画幅交接见 lyzbcy-laoyu-video-production/docs/frame-handoff.md。历史锚点 software-video-production 指向当前制作技能。发布助手仍为 1.4.0，下载包 v1.72.0。

@@ -1,0 +1,11 @@
+{
+  "name": "lyzbcy-group-ai-digest",
+  "version": "0.1.0",
+  "sha256": {
+    "CHANGELOG.md": "2079927096d8fbe8bb9d46a3cb8a988306387677b602f4fe4ed65fa6f6254acf",
+    "SKILL.md": "83cc76933f7de26464d355ff2b77616d7b890c3737d34f36bfd28a65029bbd4e",
+    "references/input.md": "d5c0db78b7ab164658df0d63eb0a4302a339a256d3462f8da2f0ec2ec4e7b454",
+    "scripts/preview.py": "c15f38f5282765cc2d10c265feb409305e4d9a0ae2800be76419b6bf871cd6a8",
+    "tests/test_preview.py": "acf5949d18683a0aeb1a58ab0846e959f8952ec147645d2e49603c2c93ee22f3"
+  }
+}
