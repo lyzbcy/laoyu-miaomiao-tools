@@ -1,10 +1,10 @@
 {
   "name": "lyzbcy-laoyu-video-production",
-  "version": "0.14.32",
+  "version": "0.14.33",
   "sha256": {
-    "CHANGELOG.md": "81bde7f239cc1a32d91aadaa00aa00c44a031624994ae9db48597c4dc4ea301d",
+    "CHANGELOG.md": "6c780f7b25883c0e3113a8248d66effbf7558110c7a5dfe0fa70c517275c7220",
     "CONTRIBUTORS.md": "8b6b111f9dfb57af6bd3d2dfed4e57661f9d89ab5b9cbcc82f706e85cd17004e",
-    "SKILL.md": "a1a3243dc3dfb091b072144813c7c2cbde2a0a3d2f34e0a239b5cb313f2fe54b",
+    "SKILL.md": "7cbdb1c8988364a3b5bf689b72d60936ea857f38e11a9ec93ce3b068766ecae9",
     "agents/openai.yaml": "808a94875661f10be8394865a2d9010a8fe852e2e1269eb9dbc498c86a05fc3e",
     "assets/advanced-cases.json": "dcea350cb18338a2b4e8b237eca7ff662f72a27978e42bbb2ef336b8a9eb3665",
     "assets/remotion-game-highlights/python/beats.py": "493f8640478e066f0d21f55c1648e127c3ef6e633e2ac6b4fcc018f635fd4014",
@@ -84,10 +84,10 @@
     "docs/run-summary.md": "a3d4598ff1686f25587dcccce3fa8c324ff8145618c079e96dd9cf7f08411b48",
     "docs/series.md": "c2b8af21c52c4aaf05a43c6387c79884dac631d5c86e0fea5584b23568dcc0c3",
     "docs/song-grid.md": "2e686dd93933692b9bc69c8b3306f554d2f363a9ba0c344b56544b12f9cb00a6",
-    "docs/teaching-review.md": "7057aaba7b1f3f2cf72d3eef4bf79be9ab4543cd35c23c6ead3f336a936e00ea",
+    "docs/teaching-review.md": "2a0e7c97c34ecff1b2ecdce5480560745b5ee12499fe56c320c1bd76e7ba1333",
     "docs/tech.md": "90a962bdab4076633eae45c380efc4d760daedeb0f043c331c3b390b73a74c87",
     "docs/upstream.md": "65e2a882e2197c58b07a8fdf4992429d83ed8917ae40a3edee3543b702bd11e4",
-    "docs/workflow.md": "e492dbae1bd7b0590069a371c09b8b23077d00f91a064129991e0d37c44b16af",
+    "docs/workflow.md": "9612ef04aeed343f46508df681a274e4bc0c9fb6db388729d7c7389a0de7dcf5",
     "references/tool-workflow.md": "b4e2579891d098f88459a64c7055d5a977b162b683e6cd08e6c5e9b785eea928",
     "references/update.md": "11227136cc0269852a2972f02e50189477acfc8fc953f4158201156b6372e6f3",
     "scripts/SyntheticSpeech.cs": "6b57483a46af260ac5e3d61d65848d0ed30d5c62e62c22cd6078e68777fd362f",
@@ -127,11 +127,12 @@
     "scripts/tests/test_teaching_timeline.py": "24f3917fea8df69b1d555d66b26452110d8a689f6c71cc83f5ff21991d2711d4",
     "scripts/tests/test_tempo_known_answer.py": "9841bb7624989379ac2c418f1505bbfd3b1aaccca42c9adf7bd077993b1ef539",
     "scripts/tests/test_upstream_gate.py": "6b6ae0ee0fd2350b7d4665bdf082b4c9a18126f059584d4fd5400b915dae903b",
+    "scripts/tests/test_workflow_checked_files.py": "eeccb3bac5ae5da22e3e789848828b9065114b77d601f0dad077e3f066798c4c",
     "scripts/transcription_preflight.py": "a10aa7a532e4b2b8b7581f8ddb03844f795cdadd9c90fb6f11164e5f9bd40afc",
     "scripts/update_skill.py": "92d766abc3f6aad85e8089b2c95b59f8c4d67c2fc30862ca96b499422bde5b90",
     "scripts/upstream_native.py": "b30dc3d785f35aa8065b5e5b3b883931b6f74adaae38ecf85ae9eca60c430ab4",
     "scripts/verify_upstream.py": "86afe8620b0bdae94dda419fa64fdda697562623efe60bfe21c3146cdd943b1f",
-    "scripts/workflow_audit.py": "bf8beea3d88f5d4bc12a41741e87e1ebe9bf789fa115dce471331bdea6acf955",
-    "version.json": "b0a5775e007dce5a239b0d408c751fcae8998a2002202a0923c3e3e1a1ef4bc0"
+    "scripts/workflow_audit.py": "29db7b8b08e61c191fd495baa8b13cfb003f9a467ae1ce42d755c32332b26409",
+    "version.json": "ac9eb9391fb65f477dbc665d207f76df60a1dc614aae962c68b77d325ec0e8c8"
   }
 }

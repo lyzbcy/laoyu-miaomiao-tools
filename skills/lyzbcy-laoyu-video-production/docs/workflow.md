@@ -98,7 +98,17 @@ python scripts/workflow_audit.py record WORKFLOW.json --step audio --blocked "�
 python scripts/workflow_audit.py audit WORKFLOW.json
 ```
 
-两个flag仅在本次启用系列、明确要求生图封面时加入。固定阶段覆盖需求、开头、分镜、动效选型、代表动效、音频、封面、技术验收、交接或收尾；条件阶段额外检查上期依据与生图产物。record保存真实证据文件及SHA256，不支持无证据勾done；audit在未完成、受阻、证据缺失/变化时返回非零退出码。证据内容与实际验收范围仍由Agent核对，任意文件存在不代表内容正确。交接发布时带同一账本，待办不伪装为已通过。
+系列用 `--series`，确实要求生图封面再加 `--image-cover`。`record` 记录证据文件及其 SHA-256。`audit` 在有待办、受阻、证据缺失或变化时返回非零退出码。
+
+检查后还会改版的文件，可加 `--checked FILE SHA256`。例如检查报告列出成片和配套练习各自的 SHA-256，在登记前用报告中的两个实际摘要替换下例占位符。
+
+```text
+python scripts/workflow_audit.py record WORKFLOW.json --step media_qa --evidence REVIEW.json --checked film.mp4 VIDEO_SHA256 --checked practice.html PRACTICE_SHA256
+```
+
+登记时任意一项对不上，保留原账本。复查时，文件变化报 `checked_file_changed`，缺失报 `checked_file_missing`，记录无效报 `checked_file_invalid`。重检受影响的文件，更新报告，再按完整文件列表登记。禁止拿新文件现算的摘要冒充旧检查结果。账本记录本机路径，只在本地使用。
+
+旧记录仍只校验报告。额外比对只证明文件内容与指定摘要一致，教学正确性、检查范围和采用状态另行核实。使用支持该参数的版本复查，旧工具不识别新增字段。
 
 封面先写清采用生成插画、真实截图还是代码排版的理由。用户要求生图时实际调用可用生图工具并记录提示词、参考图角色和输出；不能把代码海报或视频抽帧称为生图。未要求时按内容选合适方式，已有合格封面不重复生成。封面生图不意味着视频也要接图生视频；两者分别决策。个人项目偏好留在项目约定，不升格为所有用户默认。
 
