@@ -1,10 +1,10 @@
 {
   "name": "lyzbcy-laoyu-video-production",
-  "version": "0.14.32",
+  "version": "0.14.33",
   "sha256": {
-    "CHANGELOG.md": "81bde7f239cc1a32d91aadaa00aa00c44a031624994ae9db48597c4dc4ea301d",
+    "CHANGELOG.md": "90cd3d38d68ffa2af13fd29ad50f8f92fc39e6b334973a9b0a87333e83aba04a",
     "CONTRIBUTORS.md": "8b6b111f9dfb57af6bd3d2dfed4e57661f9d89ab5b9cbcc82f706e85cd17004e",
-    "SKILL.md": "a1a3243dc3dfb091b072144813c7c2cbde2a0a3d2f34e0a239b5cb313f2fe54b",
+    "SKILL.md": "db7985b24396bd1cbdb92b5afa4f16dfb8778c312a20e743080f9c7ff0b1d13b",
     "agents/openai.yaml": "808a94875661f10be8394865a2d9010a8fe852e2e1269eb9dbc498c86a05fc3e",
     "assets/advanced-cases.json": "dcea350cb18338a2b4e8b237eca7ff662f72a27978e42bbb2ef336b8a9eb3665",
     "assets/remotion-game-highlights/python/beats.py": "493f8640478e066f0d21f55c1648e127c3ef6e633e2ac6b4fcc018f635fd4014",
@@ -68,7 +68,7 @@
     "docs/creator-studio.md": "965e61d7f28c78720def4776493c7032262787730b37e1a289876011f75ae933",
     "docs/delivery.md": "38294cffa6cf0e4de2748afce0a70eed1c893a74a5352adce36d18a9cbf82d62",
     "docs/document.md": "c2db5a021790b2c903622e8b5661573874eac0c00ff94cfdd228738f49aefbdb",
-    "docs/editing.md": "bcb3d7864261b3d8c12898b3de87dc6de46a5cb97e2f93f063366171c975ffbf",
+    "docs/editing.md": "f9b2b94d41e566773ef7f68a26098cf10f1bce261e384e02ff2c9c6e090e3876",
     "docs/evolution.md": "0e3ca9c4b8acec8bcd627fdfa3143df432bdd07f93e6336fee2a5c7a310780fd",
     "docs/exemplars.md": "c0665a8a48e479039190ea596d4c2f869b029f6be19f31993255ab4486b8d390",
     "docs/footage.md": "238bc7d17ac05a8022ba50e2897581e076ec4a2ec920c7c49a6388ccd6be23e4",
@@ -132,6 +132,8 @@
     "scripts/upstream_native.py": "b30dc3d785f35aa8065b5e5b3b883931b6f74adaae38ecf85ae9eca60c430ab4",
     "scripts/verify_upstream.py": "86afe8620b0bdae94dda419fa64fdda697562623efe60bfe21c3146cdd943b1f",
     "scripts/workflow_audit.py": "bf8beea3d88f5d4bc12a41741e87e1ebe9bf789fa115dce471331bdea6acf955",
-    "version.json": "b0a5775e007dce5a239b0d408c751fcae8998a2002202a0923c3e3e1a1ef4bc0"
+    "version.json": "10f71d6ab90b1b0fc159825215f6ef494a58f7c8a82e99b0dfc68a5f41ba6b43",
+    "scripts/check_tail.py": "06361ae38d4b98821bd71e70639043588fc00e02acfebe33ffe8e82019ba3da8",
+    "scripts/tests/test_check_tail.py": "42db28689fd3acadcdac3cb4623d510de5b7f11434f82566fb8a4008d64acc15"
   }
 }
