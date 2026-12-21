@@ -202,13 +202,13 @@
   <!-- ====== 详情数据源（静态保留，页面源码对 AI / 爬虫始终完整可读；JS 读取它渲染上方网格） ====== -->
 
   <article class="skill skill-detail" id="lyzbcy-agents-writer" data-name="lyzbcy-agents-writer" data-title="捞鱼式任务书" data-grad="linear-gradient(135deg,#162a49,#205d86 62%,#91d9cd)">
-    <div class="skill-head"><span class="emoji">📝</span><h3>捞鱼式任务书</h3><span class="ver">任务交接 · v0.2.0</span></div>
-    <p class="skill-tag">换个聊天，只说「请阅读这份 AGENTS.md 并完成任务」，让 AI 接着上次的进度做。</p>
-    <div class="field"><div class="label">它能做什么</div><p>把零散想法写成任务书，分清必须保留的细节、可选做法和验收条件。长任务写明去哪里找进度、如何核对已有成果，以及哪些决定需要等你确认。</p></div>
-    <div class="field"><div class="label">适合 / 边界</div><p>适合多次接手的开发、调研、剪辑和日常协作。新聊天需要能访问同一份任务书、进度记录和产物。只要求写稿时，不执行稿内任务。</p></div>
-    <div class="field"><div class="label">怎么用</div><div class="prompt-box">用捞鱼式任务书帮我写一份 AGENTS.md。我要给新人剪一条维修教学视频，拆卸可以快进，判断故障的那一步要让人看明白。先给我看粗剪。</div></div>
-    <div class="field"><div class="label">怎么安装</div><p>下载 ZIP，把解压后的 <code>lyzbcy-agents-writer/</code> 文件夹放进 Agent 的 skills 目录。无需额外服务。接手时把任务书的实际路径发给 AI。</p></div>
-    <div class="dl-row"><a class="btn btn-zip" id="dl-lyzbcy-agents-writer" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.80.0/lyzbcy-agents-writer.zip">📦 下载 lyzbcy-agents-writer.zip</a><a class="btn btn-src" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/tree/main/skills/lyzbcy-agents-writer">查看源码</a></div>
+    <div class="skill-head"><span class="emoji">📝</span><h3>捞鱼式任务书</h3><span class="ver">任务交接 · v0.3.0</span></div>
+    <p class="skill-tag">一份 AGENTS.md 就能交接。换个聊天，只说「请阅读这份任务书并完成任务」。</p>
+    <div class="field"><div class="label">它能做什么</div><p>把零散想法写成任务书，分清必须保留的细节、可选做法和验收条件。只发一个文件时，把操作约定、资料入口和进度写在文内。已有项目可沿用原来的交接文档。</p></div>
+    <div class="field"><div class="label">适合 / 边界</div><p>适合开发、调研和每周重复的工作。收件人只需把最新版任务书交给能读文件的 AI，并提供所需材料。AI 无法写回时，复制它给出的进度到文末即可。</p></div>
+    <div class="field"><div class="label">怎么用</div><div class="prompt-box">给社团负责人写一份 AGENTS.md，每周根据排练笔记整理节目单。报名和确认演出要分开。只发这一个文件，他的电脑没有我的插件。</div></div>
+    <div class="field"><div class="label">怎么安装</div><p>下载 ZIP，把解压后的 <code>lyzbcy-agents-writer/</code> 文件夹放进 Agent 的 skills 目录。这是写稿人使用的技能，收到单文件任务书的人不用再安装。</p></div>
+    <div class="dl-row"><a class="btn btn-zip" id="dl-lyzbcy-agents-writer" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.81.0/lyzbcy-agents-writer.zip">📦 下载 lyzbcy-agents-writer.zip</a><a class="btn btn-src" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/tree/main/skills/lyzbcy-agents-writer">查看源码</a></div>
   </article>
   <article class="skill skill-detail" id="fitness-tracker" data-name="lyzbcy-fitness-tracker" data-grad="linear-gradient(135deg,#1e776d 0%,#dc603d 100%)">
     <div class="skill-head"><span class="emoji">🏋️</span><h3>lyzbcy-fitness-tracker</h3><span class="ver">健身记录与训练小报 · v1.3.7</span></div>
@@ -713,7 +713,7 @@
     <p><b>GLM-5.3 ZCode 隔离评测默认关闭：</b>它可能影响通用任务的灵活性。AI 认为可能需要时必须先询问用户；只有用户把 <code>请使用 LYZBCY 虚拟环境测试</code> 作为明确启用指令后才能运行，引用、讨论或近义表达都不算授权。</p>
     <p style="color:var(--muted);font-size:.92rem">下载链接是 GitHub Releases 直链：</p>
     <ul style="color:var(--muted);font-size:.9rem;margin:6px 0 0">
-      <li>lyzbcy-agents-writer · <code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.80.0/lyzbcy-agents-writer.zip</code></li>
+      <li>lyzbcy-agents-writer · <code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.81.0/lyzbcy-agents-writer.zip</code></li>
       <li>lyzbcy-group-ai-digest：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.79.0/lyzbcy-group-ai-digest.zip</code></li>
       <li>lyzbcy-laoyu-ppt：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.61.0/lyzbcy-laoyu-ppt.zip</code></li>
       <li>lyzbcy-laoyu-video-production：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.73.0/lyzbcy-laoyu-video-production.zip</code></li>
@@ -771,9 +771,10 @@
 // —— 强制刷新组件配置（发布时与 docs/version.json 同步修改）——
 window.__FR__ = {
   id: 'laoyu-miaomiao-tools',
-  version: '2026.12.21-2',
+  version: '2026.12.21-3',
   registry: 'version.json',
   changelog: [
+    "2026-12-21 捞鱼式任务书 v0.3.0 支持单文件交接。把操作约定、写法和进度放在同一份任务书里，收件人无需安装配套工具。下载包 v1.81.0。",
     "2026-12-21 新增捞鱼式任务书 v0.2.0。把需求写成 AGENTS.md，换个聊天也能核对进度、接着做。下载包 v1.80.0。",
     "2026-12-21 客户洞察评审统一使用功能名称，安装包和调用名保持不变。",
     "2026-12-18 群聊 AI 看点 v0.4.0 支持轻读海报和高清热点导图，按原文关联榜位和人群行动建议，按已发状态预排。下载包 v1.79.0。",
@@ -908,7 +909,7 @@ window.__FR__ = {
 <script>
 // release 直链填入（push 后由部署脚本/手动更新 tag）
 const RELEASES = {
-  "lyzbcy-agents-writer": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.80.0/lyzbcy-agents-writer.zip",
+  "lyzbcy-agents-writer": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.81.0/lyzbcy-agents-writer.zip",
   "lyzbcy-group-ai-digest": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.79.0/lyzbcy-group-ai-digest.zip",
   "lyzbcy-laoyu-ppt": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.61.0/lyzbcy-laoyu-ppt.zip",
   "fitness-tracker": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.59.0/lyzbcy-fitness-tracker.zip",
@@ -1059,8 +1060,8 @@ function copyForAI(){
    - 轻读海报和高清导图双版预览，核实原文、按人群给出动作，不自动发送。
    - 下载：${RELEASES['lyzbcy-group-ai-digest']}
 
-18) lyzbcy-agents-writer（捞鱼式任务书 · v0.2.0）
-   - 把零散需求写成 AGENTS.md，换个聊天照着进度继续，已经交付的任务不重做。
+18) lyzbcy-agents-writer（捞鱼式任务书 · v0.3.0）
+   - 把零散需求写成一份可独立使用的 AGENTS.md，支持单文件续做或沿用已有项目文档。
    - 下载 ZIP ${RELEASES['lyzbcy-agents-writer']}
 
 仓库：https://github.com/lyzbcy/laoyu-miaomiao-tools
