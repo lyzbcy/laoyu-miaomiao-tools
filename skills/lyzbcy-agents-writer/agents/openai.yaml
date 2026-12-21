@@ -1,0 +1,4 @@
+interface:
+  display_name: "捞鱼式任务书"
+  short_description: "把零散需求写成 AGENTS.md，换个聊天也能接着做"
+  default_prompt: "请用 $lyzbcy-agents-writer 把我的要求写成一份 AGENTS.md，让下一个 AI 只读这份入口就能接着做。"

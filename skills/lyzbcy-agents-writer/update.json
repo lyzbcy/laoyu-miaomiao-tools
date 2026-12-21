@@ -1,0 +1,9 @@
+{
+  "name": "lyzbcy-agents-writer",
+  "version": "0.2.0",
+  "sha256": {
+    "CHANGELOG.md": "efd0b6b581d37a7a6193c605df0079b275430445c13f95ccdf0406cff43b6589",
+    "SKILL.md": "22c418ecb838d9411c4a37fd841c144a73d4cc9a9a2c7d24de317ddba2a01c29",
+    "agents/openai.yaml": "7378b88ac3e9434bc6cf9e9f6689020bb349f0276af5f1e238b838d56f5a69d0"
+  }
+}
