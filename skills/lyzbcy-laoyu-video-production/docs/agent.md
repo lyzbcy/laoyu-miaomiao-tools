@@ -14,7 +14,7 @@
 | 字级删除、可回滚EDL、语义分镜、软件镜头与切点；实拍快进与三套时间坐标 | [editing](editing.md) |
 | 云转写输入测量、免费余额、缓存、重试与上传确认 | [cloud-transcription](cloud-transcription.md) |
 | 五技能能力重叠、官方接口与许可边界 | [工具工作流](../references/tool-workflow.md) |
-| 首帧首句、开头兑现、信息关系、动效与非机械节奏 | [creative](creative.md) |
+| 真人口播开场、首帧首句、开头兑现、信息关系、动效与非机械节奏 | [creative](creative.md) |
 | 选参考、制作代表段落 | [exemplars](exemplars.md) |
 | 自动选择高级镜头、六个可执行案例、研究来源与淘汰理由 | [advanced-cases](advanced-cases.md)；仅在有相应段落意图、素材及动效需求时选用 |
 | 系列天数、上一期封面和抖音作品数据 | [series](series.md) |
