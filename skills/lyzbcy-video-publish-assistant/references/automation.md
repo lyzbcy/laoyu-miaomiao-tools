@@ -74,3 +74,12 @@ python scripts/fastlane.py manifest.json run plan.json --stage
 第一行离线校验锁片、封面和文案；视频号短标题含逗号会给建议并停止，须确认改稿并同步原清单。第二行才在三个已绑定的任务页并行选文件，不等待转码。账号不可见、路由改变或旧状态均转人工核验；退出码 2 时逐项读结果，其他站可能已经起传。锁只覆盖同目录。processing_pending 只表示选过文件，非上传或发布成功。用原 publish.py、相同 session 与 run 目录 inspect，核对原片、时长、转码，再继续原流程。不得删除锁重传。
 
 有时限的批次从成片、授权俱全并开始发布准备时计时。登录、预检、选片、转码等待、回读都计入经过时间。只有图文也明确在范围内时才处理图文。详见[调度和验收](batch-pipeline.md)。
+
+## 按需从最终母版准备手机图文
+
+先锁定最新版完整成片 SHA256。编写 UTF-8 图文 plan：caption、cards 数组，顶层可选 `kicker`（卡片左上角的小字，由使用者自己填；脚本不内置任何账号或主题）；首卡可指定 cover（已审批封面按 3:4 派生），其余卡依次指定 title、subtitle、frame（成片秒数）、crop（原像素裁切）、lines（大字重点）、sticker（真实精选表情路径，可选）、footer。使用真实母版帧，不用旧剪辑或生成替代证据。带用户原创精选表情；关键文字和头像不贴危险区边缘，避免露其他平台字样。不改变真实数据含义。
+
+    python scripts/prepare_image_flow.py --video FINAL.mp4 --plan PLAN.json --out IMAGE_DIR --content-id CONTENT_ID --expected-sha256 FINAL_HASH
+    python scripts/prepare_image_flow.py --video FINAL.mp4 --plan PLAN.json --out IMAGE_DIR --content-id CONTENT_ID --expected-sha256 FINAL_HASH --verify-only
+
+依赖 Pillow、FFmpeg 与 Windows 系统中文字体。输出 1080×1440 顺序 JPG、manifest.json（源成片指纹、逐图指纹、来源时间点、候选平台与形态清单，均未授权）。核验逐图和母版指纹、实际手机尺寸及平台字样。母版更新后重新生成并重新审稿，不传用旧版本授权。脚本只做本地准备；图文实际提交沿用运行手册已核验路由，单独建立形态账本和 AI 声明。候选矩阵不是平台能力验证；平台入口、账号权限、上传数量和声明控件须实际确认。未支持的形态如实记录原因，不声称完成。图文和视频状态分别回读，只有对应已批准稿件才可提交。

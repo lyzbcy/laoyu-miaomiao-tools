@@ -270,6 +270,89 @@ def validate_qzone_video_say(rows,plan):
     return {'status':'published_video_say_verified','native_id':candidates[0]['tid'],'account_id':owner}
 
 
+def approved_images(plan):
+    manifest=Path(plan['image_manifest']).resolve()
+    if plan.get('confirmed_this_image_set') is not True or digest(manifest)!=plan.get('authorized_image_manifest_sha256'):
+        raise UIError('Image manifest must match explicit release authorization')
+    data=json.loads(manifest.read_text('utf8'))
+    if data['source_video_sha256']!=plan['video_sha256']:
+        raise UIError('Image source is not the approved final video')
+    entries=data['images'];files=[]
+    if [e['order'] for e in entries]!=list(range(1,len(entries)+1)) or not entries:
+        raise UIError('Image manifest is empty or out of order')
+    for e in entries:
+        file=(manifest.parent/e['path']).resolve()
+        if file.parent!=manifest.parent or digest(file)!=e['sha256']:
+            raise UIError('Image fingerprint/path differs')
+        files.append(str(file))
+    return files
+
+
+def native_drop(b, selector, files):
+    # Use only a previously observed, supported drop zone. A drag in an
+    # unsupported uploader can navigate to file://; verify native readiness.
+    b.focus();b.target(selector=selector)
+    # Scrolling a long article can settle after target() returns. Re-measure
+    # and hit-test the actual observed element before dispatching, not stale XY.
+    r=b.wait(lambda:b.js("(()=>{const a=[...document.querySelectorAll("+json.dumps(selector)+")].filter(e=>e.getClientRects().length);if(a.length!==1)return null;const e=a[0],r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return e.contains(document.elementFromPoint(x,y))?{x,y}:null})()"),timeout=8)
+    data={'items':[],'files':files,'dragOperationsMask':1}
+    for kind in ('dragEnter','dragOver','drop'):
+        b.cdp('Input.dispatchDragEvent',type=kind,x=r['x'],y=r['y'],data=data)
+    return {'selected':len(files),'upload_complete':False}
+
+
+def image_route_check(b, plan):
+    if b.js('location.href')!=plan['observed_url']:
+        raise UIError('Current editor URL changed; reconcile before upload')
+
+
+def media_drop(b, plan, journal):
+    image_route_check(b,plan)
+    files=approved_images(plan) if 'image_manifest' in plan else [source(plan)]
+    return mutation(journal,plan,'upload',lambda:native_drop(b,plan['observed_drop_selector'],files))
+
+
+def image_sequential(b, plan, journal):
+    files=approved_images(plan);image_route_check(b,plan)
+    # ready_selector is scoped to native remote-backed, completed figures in
+    # the current article editor, not placeholder/preview images.
+    count=lambda:b.js('document.querySelectorAll('+json.dumps(plan['ready_selector'])+').length')
+    for i,file in enumerate(files,1):
+        image_route_check(b,plan)
+        if count()!=i-1:raise UIError('Ready figure count differs; inspect before upload')
+        mutation(journal,plan,'image_'+str(i),lambda:b.send('upload',{'selector':plan['file_input_selector'],'files':[file]}))
+        b.wait(lambda:count()==i,timeout=plan.get('per_image_timeout_seconds',60))
+    return {'selected':len(files),'ready_count':count(),'verify_order_and_full_article':True}
+
+
+def data_image_fingerprints(b, selector):
+    # A data URL in an actual editor is a local preview, not a server receipt.
+    # Return only small hashes/dimensions; never print inline base64 images.
+    cfg=json.dumps(selector)
+    return b.js(r"""(async()=>{const out=[];for(const img of document.querySelectorAll(SEL)){const u=img.getAttribute('src')||'';
+    if(!u.startsWith('data:')){out.push({src:u.slice(0,160),w:img.naturalWidth,h:img.naturalHeight});continue;}
+    const a=Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0));
+    const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',a))).map(x=>x.toString(16).padStart(2,'0')).join('');
+    out.push({sha,w:img.naturalWidth,h:img.naturalHeight});}return out})()""".replace('SEL',cfg))
+
+
+def image_sequential_drop(b, plan, journal):
+    files=approved_images(plan);image_route_check(b,plan)
+    expected=[digest(f) for f in files];selector=plan['data_image_selector'];current=lambda:data_image_fingerprints(b,selector)
+    # Only for an editor confirmed to accept native drag at its trailing
+    # paragraph, e.g. Bilibili column. The journal protects each selection.
+    for i,file in enumerate(files,1):
+        image_route_check(b,plan)
+        before=current()
+        if [v.get('sha') for v in before]!=expected[:i-1]:raise UIError('Current image sequence differs; inspect the existing draft, do not replace or repeat')
+        mutation(journal,plan,'image_'+str(i),lambda:native_drop(b,plan['observed_drop_selector'],[file]))
+        b.wait(lambda:len(current())==i,timeout=plan.get('per_image_timeout_seconds',20))
+        after=current()
+        if [v.get('sha') for v in after]!=expected[:i]:raise UIError('Image preview fingerprint/order mismatch')
+        state=read_state(journal,plan);state['confirmed_ordered_images']=after;save(journal,state)
+    return {'selected':len(files),'verified_local_previews':len(files),'upload_complete':False,'next':'Save/reopen same draft and confirm remote image sequence, dimensions, caption, AI, cover and topic before submission'}
+
+
 def shadow_upload(b, plan, journal):
     video = source(plan)
     expression = "document.querySelector('wujie-app').shadowRoot.querySelector('input[type=file][accept^=video]')"
@@ -363,7 +446,7 @@ def channels_order(b, plan, journal):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('action', choices=['x-inspect', 'x-prepare', 'x-submit', 'x-confirm', 'x-confirm-scheduled', 'channels-upload', 'channels-order', 'article-check', 'wechat-confirm'])
+    p.add_argument('action', choices=['x-inspect', 'x-prepare', 'x-submit', 'x-confirm', 'x-confirm-scheduled', 'channels-upload', 'channels-order', 'article-check', 'wechat-confirm', 'media-drop', 'image-sequential', 'image-sequential-drop'])
     p.add_argument('--plan', required=True)
     p.add_argument('--journal', required=True)
     args = p.parse_args()
@@ -373,7 +456,7 @@ def main():
     b.send('attach_tab', {'tabId': plan['tab_id']})
     b.focus()
     try:
-        fn = {'x-prepare': x_prepare, 'x-submit': x_submit, 'x-confirm': x_confirm, 'x-confirm-scheduled': x_confirm_scheduled, 'channels-upload': shadow_upload, 'channels-order': channels_order, 'wechat-confirm': wechat_confirm}
+        fn = {'x-prepare': x_prepare, 'x-submit': x_submit, 'x-confirm': x_confirm, 'x-confirm-scheduled': x_confirm_scheduled, 'channels-upload': shadow_upload, 'channels-order': channels_order, 'wechat-confirm': wechat_confirm, 'media-drop':media_drop, 'image-sequential':image_sequential, 'image-sequential-drop': image_sequential_drop}
         result = fn[args.action](b, plan, args.journal) if args.action in fn else x_inspect(b) if args.action == 'x-inspect' else article_check(b, plan)
         print(json.dumps(result, ensure_ascii=False))
     finally:
@@ -382,16 +465,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-
-
-def native_drop(b, selector, files):
-    # Use only a previously observed, supported drop zone. A drag in an
-    # unsupported uploader can navigate to file://; verify native readiness.
-    b.focus();b.target(selector=selector)
-    # Scrolling a long article can settle after target() returns. Re-measure
-    # and hit-test the actual observed element before dispatching, not stale XY.
-    r=b.wait(lambda:b.js("(()=>{const a=[...document.querySelectorAll("+json.dumps(selector)+")].filter(e=>e.getClientRects().length);if(a.length!==1)return null;const e=a[0],r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return e.contains(document.elementFromPoint(x,y))?{x,y}:null})()"),timeout=8)
-    data={'items':[],'files':files,'dragOperationsMask':1}
-    for kind in ('dragEnter','dragOver','drop'):
-        b.cdp('Input.dispatchDragEvent',type=kind,x=r['x'],y=r['y'],data=data)
-    return {'selected':len(files),'upload_complete':False}
