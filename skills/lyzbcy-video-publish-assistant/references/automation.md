@@ -74,3 +74,41 @@ python scripts/fastlane.py manifest.json run plan.json --stage
 第一行离线校验锁片、封面和文案；视频号短标题含逗号会给建议并停止，须确认改稿并同步原清单。第二行才在三个已绑定的任务页并行选文件，不等待转码。账号不可见、路由改变或旧状态均转人工核验；退出码 2 时逐项读结果，其他站可能已经起传。锁只覆盖同目录。processing_pending 只表示选过文件，非上传或发布成功。用原 publish.py、相同 session 与 run 目录 inspect，核对原片、时长、转码，再继续原流程。不得删除锁重传。
 
 有时限的批次从成片、授权俱全并开始发布准备时计时。登录、预检、选片、转码等待、回读都计入经过时间。只有图文也明确在范围内时才处理图文。详见[调度和验收](batch-pipeline.md)。
+
+## 按需从最终母版准备手机图文
+
+先锁定最新版完整成片 SHA256。编写 UTF-8 图文 plan：caption、cards 数组，顶层可选 `kicker`（卡片左上角的小字，由使用者自己填；脚本不内置任何账号或主题）；首卡可指定 cover（已审批封面按 3:4 派生），其余卡依次指定 title、subtitle、frame（成片秒数）、crop（原像素裁切）、lines（大字重点）、sticker（真实精选表情路径，可选）、footer。使用真实母版帧，不用旧剪辑或生成替代证据。带用户原创精选表情；关键文字和头像不贴危险区边缘，避免露其他平台字样。不改变真实数据含义。
+
+    python scripts/prepare_image_flow.py --video FINAL.mp4 --plan PLAN.json --out IMAGE_DIR --content-id CONTENT_ID --expected-sha256 FINAL_HASH
+    python scripts/prepare_image_flow.py --video FINAL.mp4 --plan PLAN.json --out IMAGE_DIR --content-id CONTENT_ID --expected-sha256 FINAL_HASH --verify-only
+
+依赖 Pillow、FFmpeg 与 Windows 系统中文字体。输出 1080×1440 顺序 JPG、manifest.json（源成片指纹、逐图指纹、来源时间点、候选平台与形态清单，均未授权）。核验逐图和母版指纹、实际手机尺寸及平台字样。母版更新后重新生成并重新审稿，不传用旧版本授权。脚本只做本地准备；图文实际提交沿用运行手册已核验路由，单独建立形态账本和 AI 声明。候选矩阵不是平台能力验证；平台入口、账号权限、上传数量和声明控件须实际确认。未支持的形态如实记录原因，不声称完成。图文和视频状态分别回读，只有对应已批准稿件才可提交。
+
+## 本机暂停平台
+
+在本机的 `~/.config/lyzbcy-video-publish-assistant/queue.json` 写入 `{"paused":["x","youtube"]}` 可暂停这两个平台。按实际需要填写平台键。默认没有配置，所有平台沿用原有审核和授权。删除某个键即可手动恢复，空列表表示不暂停。配置只放在个人设备上，勿随技能包提交。
+
+- 单稿、快速起传、批量分发、续跑和扩展脚本在写入前检查配置。暂停不撤销已有的定时稿，也不自动补发。图文通用上传命令在有暂停项时需要计划明确提供 `platform`。项目自写的上传入口也应在操作前调用 `local_queue_policy.require_active(site)`。
+- 批次预检将未开始的暂停项列为 `local_pause` 或排除出可用队列。已有回执继续按原稿核对。中途暂停不能撤回已发出的请求。操作有过尝试时先核旧稿，勿通过换目录重新执行。
+- 文件存在但格式有误时，修正后再执行。平台键应与清单一致。可用 `xiaohongshu`、`xhs`、`rednote` 或「小红书」指同一平台。可额外保留设备自己的备注。
+
+## 提交前离线比对
+
+运行 `python scripts/final_readback.py readback.json`。将已审数据写入 `plan`，把同一份草稿的实际回读写入 `observed`。两边都需要账号、标题、可见性、AI 声明和封面 SHA-256。文案、授权、排期、版权和作品身份仍按原流程另核。
+
+```json
+{
+  "plan": {
+    "account": "example", "title": "样片", "visibility": "public", "ai": "yes",
+    "cover_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "duration": 27.8, "bytes": 1000000, "tags": ["日常"]
+  },
+  "observed": {
+    "account": "example", "title": "样片", "visibility": "public", "ai": "yes",
+    "cover_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "preview_duration": 27, "ready": true, "attempted": false, "tags": ["日常"]
+  }
+}
+```
+
+示例数据只用于离线测试。封面填核实预览所对应的源图摘要。标签按顺序比较，时长允许界面取整相差至多 1 秒。若页面提供字节上限，填 `observed.max_bytes`。字段不符返回非零并列出差异。缺少明确的 `attempted: false` 时只查原回执。工具只比较输入，不发起浏览器操作或授权。

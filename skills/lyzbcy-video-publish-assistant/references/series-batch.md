@@ -18,3 +18,12 @@ python scripts/series_batch.py run --project "<项目根目录>" --run "work/pub
 | X | 读取本批画质授权，在当前编辑器核对媒体 Ready、日期和 AI 声明。提交后查 Scheduled 的唯一正文行、日期及时长。待查条目保持只读。 |
 
 回流时记录具体步骤使用的通讯方式、身份条件、返回字段和失败后的行为。模拟用例与真实投稿回执分别标注。公开包只带通用代码，实际账号标识、文案、素材和发布凭据均留在本期项目。
+
+## 微博列表截断
+
+仅用于已提交、等待回读的即时视频。列表首行完整、后文截断时保留原尝试。不要用短前缀替换批准文案。
+
+1. 复核本次账号、母版摘要和原文。读取同账号本人作品列表，按完整首行唯一匹配，打开其规范详情地址。首行也被截断、匹配多条或缺少视频 ID 时保持待查。
+2. 从详情页这条作者正文单独取值，排除评论、推荐和视频链接装饰。独立读取作者 UID、帖子 ID、视频 ID、公开范围、类型与秒数。无法独立读取的字段留待核实，不从列表复制来通过比对。
+3. 在技能 scripts 目录导入 `from weibo_detail import verify_detail`。调用 `post = verify_detail(receipt, candidates, detail, uid=uid, duration=seconds)`。candidates 为 weibo_video.posts 原始返回值，detail 含 url、uid、id、media、text、visibility（公开为整数 0）、type（video）、duration。原列表摘录须为完整正文的严格前缀，详情正文须逐字一致。时长容差沿用原工具的 1.5 秒。
+4. 核对成功后保存本机详情证据，复核作品时间及待查回执仍属于同一稿件，再使用原有 record_verified。校验函数仅读取传入字段，无网络、写盘或提交动作。异常时保持待查，不重新发送。合成用例仅验证字段逻辑。

@@ -18,6 +18,7 @@ import sqlite3
 from threading import Lock
 import time
 
+from local_queue_policy import paused, require_active
 from gates import authorize, review_fingerprint
 
 SITES = frozenset('bilibili douyin kuaishou wechat_channels xiaohongshu youtube weibo x '
@@ -371,6 +372,8 @@ class Coordinator:
                 checked_id(j,step.native)
                 step.move('readback')
                 return
+            if paused(j.site):
+                return 'local_pause'
             result = driver.probe(j)
             require(result.get('account') == j.account, 'Account mismatch')
             if result.get('status') == 'existing':
@@ -394,6 +397,7 @@ class Coordinator:
             require(driver.before_upload(j) is True, 'Identity, duplicate, media or page check failed')
             j.unchanged(live=True)
             self.check_time(step)
+            require_active(j.site)
             self.log.mark(j, 'upload_attempted')
             step.previous = 'upload_attempted'
             step.selected = time.monotonic()
@@ -402,6 +406,7 @@ class Coordinator:
         elif step.phase == 'prepare':
             # Exactly one preparation call per selected file. Never mutate from poll().
             j.unchanged(live=True)
+            require_active(j.site)
             self.capture(step, driver.prepare(j))
             step.move('poll')
         elif step.phase == 'finish_prepare':
@@ -409,6 +414,7 @@ class Coordinator:
             j.fresh()
             self.check_time(step)
             step.edit_started = time.monotonic()
+            require_active(j.site)
             done = driver.finish_prepare(j, step.native)
             self.observe(step, done)
             require(done.get('status') == 'prepared', 'Post-transfer edit unverified')
@@ -468,6 +474,7 @@ class Coordinator:
                         'Final native gate failed')
                 j.unchanged(live=True)
                 self.check_time(step)
+                require_active(j.site)
                 self.log.mark(j, 'submission_attempted', step.previous, step.native)
                 step.previous = 'submission_attempted'
                 step.sent = time.monotonic()
@@ -590,7 +597,10 @@ def run(jobs, *, root=None, drivers=None, execute=False, workers=4,
     queues = group(jobs)
     network = budget([j.size for j in jobs],mbps=mbps)
     if execute is not True:
-        return dict(status='offline_only',lanes={k:len(v) for k,v in queues.items()},budget=network)
+        held = {k for k in queues if paused(k)}
+        active = {k:len(v) for k,v in queues.items() if k not in held}
+        return dict(status='offline_only', lanes=active, paused=sorted(held),
+                    budget=budget([j.size for j in jobs if j.site not in held], mbps=mbps))
     require(root and drivers and set(queues)==set(drivers), 'Bind all routes explicitly')
     contexts, tabs = set(), set()
     for site,driver in drivers.items():

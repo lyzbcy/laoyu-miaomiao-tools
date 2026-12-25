@@ -88,6 +88,8 @@ class CoverControls(unittest.TestCase):
         self.assertEqual([a.args[-1] for a in p.b.fill_cover.call_args_list],['portrait','landscape'])
         p.b.semantic.assert_any_call('button','设置横封面')
 
+        self.assertNotIn(('button','设置竖封面'),[c.args for c in p.b.semantic.call_args_list])
+
     def test_unknown_active_ratio_stops_before_upload(self):
         p=self.make([{'x':1,'y':2,'hit':True}],active='')
         with self.assertRaises(UIError):p.covers()

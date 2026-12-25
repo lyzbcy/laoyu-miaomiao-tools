@@ -1,5 +1,6 @@
 """Build a video-only series plan from the two approved lists. CLI is offline."""
 import argparse
+from local_queue_policy import paused
 from collections import Counter
 from dataclasses import replace
 from pathlib import Path
@@ -14,7 +15,7 @@ def prior(folder, row, j):
     k = j.site
     if k in PLATFORMS:
         status = check(folder.parent,row)
-        if status != 'ready':
+        if status not in ('ready','local_pause'):
             return 'recorded' if status in ACCEPTED else status
     if (folder/(k+'-4k-schedule.json')).exists():
         data = read(folder/(k+'-4k-schedule.json'))
@@ -97,6 +98,8 @@ def inspect(folder, *, mbps=None, reserve=120, baseline=None):
         if baseline and (day,k) in baseline:
             require(phase=='candidate','Conflicting evidence')
             phase='blocked'
+        if phase=='candidate' and paused(k):
+            phase='local_pause'
         stages[j.key]=phase
     require(baseline.issubset(seen),'Blocked item is not part of this batch')
     require(all((stamp(p) if p.exists() else None)==mark for p,mark in controls),

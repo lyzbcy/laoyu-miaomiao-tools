@@ -1,7 +1,7 @@
 import sys, json, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
-from extension_steps import mutation, read_state, source, UIError, x_validate_ready, native_drop
+from extension_steps import mutation, read_state, source, UIError, x_validate_ready, approved_images, native_drop
 from matrix_resume import pending
 from publish import Publisher
 import struct, hashlib
@@ -45,6 +45,17 @@ class RecoveryTests(unittest.TestCase):
         x_validate_ready(view,plan)
         for change in ({'native':'old'},{'status':['v6.mp4: Ready']},{'video':False},{'disabled':True},{'duration':300}):
             with self.assertRaises(UIError): x_validate_ready(dict(view,**change),plan)
+
+    def test_approved_ordered_image_manifest_requires_exact_hash_and_source(self):
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td);f=p/'01.jpg';f.write_bytes(b'image');m=p/'manifest.json'
+            m.write_text(json.dumps({'source_video_sha256':'final','images':[{'order':1,'path':f.name,'sha256':hashlib.sha256(b'image').hexdigest()}]}))
+            plan={'confirmed_this_image_set':True,'image_manifest':str(m),'authorized_image_manifest_sha256':hashlib.sha256(m.read_bytes()).hexdigest(),'video_sha256':'final'}
+            self.assertEqual(approved_images(plan),[str(f.resolve())])
+            with self.assertRaises(UIError):approved_images(dict(plan,video_sha256='old'))
+            with self.assertRaises(UIError):approved_images(dict(plan,confirmed_this_image_set='false'))
+            f.write_bytes(b'changed')
+            with self.assertRaises(UIError):approved_images(plan)
 
     def test_native_drop_is_selection_not_completion(self):
         b=Mock();b.target.return_value={'x':30,'y':40};b.wait.return_value={'x':30,'y':40}

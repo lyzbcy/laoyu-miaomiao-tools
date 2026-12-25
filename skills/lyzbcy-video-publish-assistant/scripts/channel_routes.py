@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 from browser import Browser, UIError
+from local_queue_policy import require_active
 
 ROUTES = {
     'bluesky': ('bsky.app', ('/', '/profile/')),
@@ -166,6 +167,7 @@ def check_plan(p, spec):
 
 
 def claim(folder,p,spec):
+    require_active(p)
     folder.mkdir(parents=True,exist_ok=True)
     lock = folder/(p+'-'+spec['sha256']+'.json')
     with lock.open('x',encoding='utf8') as f:
@@ -174,6 +176,7 @@ def claim(folder,p,spec):
 
 
 def prepare(b, tab, p, spec, folder, identity_tab, identity_browser=None):
+    require_active(p)
     file=check_plan(p,spec)
     identity=identity_browser or b
     if identity_tab==tab or current(identity,identity_tab,p)!=urlsplit(spec['identity_page']).path:

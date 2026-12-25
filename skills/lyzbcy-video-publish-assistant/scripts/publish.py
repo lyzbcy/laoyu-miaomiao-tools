@@ -3,6 +3,7 @@
 from pathlib import Path
 import argparse,datetime,json,re,shutil,sys,time
 from browser import Browser,UIError,digest
+from local_queue_policy import require_active
 from prepare_upload import check,dimensions
 from youtube import YouTubeDraft
 from fast_publish import ensure_collection,check_channel,wait_for_douyin_row
@@ -77,6 +78,8 @@ class Publisher:
     def tap(self,text):return self.b.tap(text=text)
 
     def run(self,step):
+        if step in STEPS or (step=='submit' and not self.j.get('submission_attempted')):
+            require_active(self.p)
         try:
             self.select();self.b.focus()
             if self.j.get('human_takeover') and step not in ['inspect','context','checks','confirm','confirm_published']:
@@ -138,6 +141,7 @@ class Publisher:
         return {'status':'set','visual_review':'passed','verification':'prepared_ratio_and_observed_ui_change'}
 
     def upload(self, *, staged=False):
+        require_active(self.p)
         check_channel(self)
         if staged and (self.j.get('submission_attempted') or self.j.get('upload_attempted')):
             raise UIError('Inspect original upload; never retry automatically')
@@ -304,6 +308,7 @@ class Publisher:
         return self.evidence('settings')
 
     def save(self):
+        require_active(self.p)
         # The title/form can become available while the media is still transmitting.
         # Do not click a disabled save control during an observed active upload.
         if self.p in ('douyin','xiaohongshu'):
@@ -380,6 +385,7 @@ class Publisher:
         return {'status':'saved_reopened_verified','url':s['url'],'published':False,'review_required':True}
 
     def open(self):
+        require_active(self.p)
         from urllib.parse import urlparse
         try:result=self.select()
         except UIError as error:
@@ -446,6 +452,7 @@ class Publisher:
             raise UIError('Draft fields and cover review must be green before submission')
         # An uncertain previous click can only be read, never clicked again.
         if self.j.get('submission_attempted'):return self.confirm()
+        require_active(self.p)
         check_channel(self);ensure_collection(self)
         if self.p=='youtube':
             draft=YouTubeDraft(self);draft.remember(draft.context())
@@ -477,6 +484,7 @@ class Publisher:
         if self.p=='bilibili':
             target=self.b.target(selector='.submit-actions .submit-add')
             if target['text']!='立即投稿' or target['disabled']:raise UIError('Final Bilibili control differs')
+        require_active(self.p)
         self.j['submission_attempted']=True
         self.j['submission_started_at']=datetime.datetime.now().astimezone().isoformat()
         self.persist()
@@ -495,6 +503,8 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('manifest',type=Path);ap.add_argument('--platform',choices=list(PROFILES),required=True);ap.add_argument('--run-dir',type=Path,required=True);ap.add_argument('--session',required=True);ap.add_argument('--endpoint',default='http://127.0.0.1:10086');ap.add_argument('--step',choices=STEPS+['inspect','open','prepare','status','review-covers','context','checks','review-plan','dry-run','check-context','submit','confirm','confirm_published'],default='inspect');ap.add_argument('--profiles',type=Path);ap.add_argument('--evidence',type=Path);ap.add_argument('--authorization',type=Path)
     a=ap.parse_args()
     try:
+        if a.step in STEPS+['prepare','open']:
+            require_active(a.platform)
         preflight=check(a.manifest)
         p=Publisher(a.manifest,a.platform,a.run_dir,a.session,a.endpoint,json.loads(a.profiles.read_text(encoding='utf-8')) if a.profiles else None)
         p.j['video_duration']=preflight.get('media',{}).get('duration');p.persist()

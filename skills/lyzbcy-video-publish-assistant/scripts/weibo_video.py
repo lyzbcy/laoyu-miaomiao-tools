@@ -90,6 +90,8 @@ def publish(browser, row, directory, *, account, uid, duration):
         return
     if receipt:
         raise RuntimeError('Prior submission awaiting readback')
+    from local_queue_policy import require_active
+    require_active('weibo')
     text = lambda: browser.js(CARD + '.innerText')
     draft = directory / 'weibo-prior-draft.json'
     if not receipt:
@@ -115,6 +117,7 @@ def publish(browser, row, directory, *, account, uid, duration):
     if ('公开' not in lines or '内容由AI生成' not in lines or
             browser.js("document.querySelector('textarea[placeholder]').value") != description):
         raise RuntimeError('Final visibility, disclosure or caption mismatch')
+    require_active('weibo')
     receipt.update(submission_attempted=True, attempted_at=now(), status='submission_pending_readback',
                    ai_declaration='内容由AI生成')
     save(path, receipt)

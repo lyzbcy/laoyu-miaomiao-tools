@@ -56,6 +56,7 @@ def offset(headers,total):
 
 
 def upload(file,title,channel,state_file,token,request=http,chunk_size=32*1024*1024):
+    from local_queue_policy import require_active
     if chunk_size<=0 or chunk_size%(256*1024):raise ValueError('Chunk size must be a multiple of 256KiB')
     expected=fingerprint(file,title,channel)
     if not expected['size']:raise ValueError('Empty video file')
@@ -69,6 +70,7 @@ def upload(file,title,channel,state_file,token,request=http,chunk_size=32*1024*1
         if state.get('video_id'):return {'status':'uploaded_private','video_id':state['video_id']}
         if not state.get('session_url'):raise ValueError('Previous session creation result unknown; reconcile manually')
     else:
+        require_active('youtube')
         state={'identity':expected,'phase':'initializing'}
         path.parent.mkdir(parents=True,exist_ok=True)
         descriptor=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
@@ -82,6 +84,7 @@ def upload(file,title,channel,state_file,token,request=http,chunk_size=32*1024*1
     # Probe first, including after a failed final PUT; never retransmit blindly.
     code,headers,body=request('PUT',url,dict(auth,**{'Content-Length':'0','Content-Range':'bytes */'+str(total)}),b'')
     while code==308:
+        require_active('youtube')
         start=offset(headers,total)
         with Path(file).open('rb') as stream:stream.seek(start);chunk=stream.read(chunk_size)
         if not chunk:raise ValueError('No bytes remain but server did not return completion')

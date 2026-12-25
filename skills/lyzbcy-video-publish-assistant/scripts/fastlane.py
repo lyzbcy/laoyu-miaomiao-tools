@@ -5,6 +5,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from publish import Publisher,PROFILES,UIError,check
 
+from local_queue_policy import paused, require_active
+
 SUPPORTED={'douyin','bilibili','xiaohongshu'}
 
 def short_title(title):
@@ -36,6 +38,7 @@ def stage(manifest,root,k,t,sha):
                                    '-*-immediate.json','-plan.json','-receipt*.json'))
     if previous():
         return 'inspect_existing_only'
+    require_active(k)
     p=Publisher(manifest,k,root,t['session'],'http://127.0.0.1:10086')
     if p.hash!=sha:raise UIError('Manifest changed')
     p.j['tab_id']=t['id']
@@ -60,6 +63,7 @@ def stage(manifest,root,k,t,sha):
         p.b.assert_owned()
         if previous():
             return 'inspect_existing_only'
+        require_active(k)
         with lock.open('x',encoding='utf8') as f:
             json.dump(dict(tab=t['id'],sha256=sha,started=time.time()),f)
         return p.upload(staged=True)['status']
@@ -67,6 +71,10 @@ def stage(manifest,root,k,t,sha):
 def batch(path,root,plan,launch=False):
     report=check(path)
     manifest=json.loads(path.read_text('utf-8-sig'))
+    if isinstance(plan.get('tabs'),dict) and plan['tabs']:
+        active={k:v for k,v in plan['tabs'].items() if not paused(k)}
+        if not active:return {'blocked':'no_active_routes','routes':[]}
+        plan={**plan,'tabs':active}
     validate(plan,manifest)
     if report['video']['sha256']!=plan['video_sha256']:raise ValueError('Media changed')
     title=plan.get('channels_title')
