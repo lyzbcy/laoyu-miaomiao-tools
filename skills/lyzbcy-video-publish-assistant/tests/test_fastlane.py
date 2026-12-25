@@ -92,3 +92,25 @@ class Fastlane(unittest.TestCase):
             self.assertEqual(f.stage(self.path,other,'douyin',self.tab,self.sha),'inspect_existing_only')
             marker.unlink()
         self.b.send.assert_not_called()
+
+class ChannelsTitleReview(unittest.TestCase):
+    def test_only_overlong_channel_titles_raise_an_advisory(self):
+        import prepare_upload as pre
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/'clip.mp4').write_bytes(b'synthetic')
+            (root/'art.png').write_bytes(b'art')
+            path=root/'manifest.json'
+            for site,length,warn in [('wechat_channels',16,False),('wechat_channels',17,True),('bilibili',17,False)]:
+                with self.subTest(site=site,length=length):
+                    title='题'*length
+                    obj={'video':'clip.mp4','covers':{'3:4':'art.png'},
+                         'platforms':{site:{'title':title,'topics':['demo']}}}
+                    path.write_text(json.dumps(obj),encoding='utf-8')
+                    with patch.object(pre,'dimensions',return_value=(3,4)),patch.object(pre.shutil,'which',return_value=None):
+                        report=pre.check(path)
+                    self.assertEqual(bool(report.get('copy_advisories')),warn)
+                    if warn:
+                        self.assertEqual(report['copy_advisories'][0]['code'],'channels_title_length')
+                    self.assertEqual(report['platforms'][site]['title'],title)
+                    self.assertEqual(json.loads(path.read_text()),obj)

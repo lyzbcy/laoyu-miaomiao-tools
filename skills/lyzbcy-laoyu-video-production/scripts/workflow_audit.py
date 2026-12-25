@@ -1,6 +1,6 @@
 """Evidence-backed task list for a full production run; no media or network calls."""
 from pathlib import Path
-import argparse, hashlib, json, importlib.util
+import argparse, hashlib, json, importlib.util, re
 
 def lifecycle():
     path=Path(__file__).with_name('closeout.py')
@@ -29,16 +29,67 @@ def plan(path,series=False,image_cover=False):
     save(path,data);return data
 
 
-def record(path,step,evidence=None,blocked=None):
-    path=Path(path);data=json.loads(path.read_text(encoding='utf8'))
-    if step not in data['steps']:raise ValueError('Step not in the agreed workflow')
-    if bool(evidence)==bool(blocked):raise ValueError('Supply one evidence file or a blocking reason')
-    if blocked:data['steps'][step]={'status':'blocked','reason':blocked}
+def digest(path):
+    h = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            h.update(block)
+    return h.hexdigest()
+
+
+def checked_issue(items):
+    if not isinstance(items, list) or not items:
+        return 'checked_file_invalid'
+    seen = set()
+    for pair in items:
+        if not isinstance(pair, dict):
+            return 'checked_file_invalid'
+        name, expected = pair.get('path'), pair.get('sha256')
+        if (not isinstance(name, str) or '\0' in name or not Path(name).is_absolute()
+                or not isinstance(expected, str) or not re.fullmatch(r'[a-f0-9]{64}', expected)):
+            return 'checked_file_invalid'
+        # Keep the observed path so that switching a symbolic link is visible on recheck.
+        file = Path(name)
+        if file in seen:
+            return 'checked_file_invalid'
+        seen.add(file)
+        if not file.is_file():
+            return 'checked_file_missing'
+        if digest(file) != expected:
+            return 'checked_file_changed'
+
+
+def record(path, step, evidence=None, blocked=None, checked=None):
+    path = Path(path)
+    data = json.loads(path.read_text(encoding='utf8'))
+    if step not in data['steps']:
+        raise ValueError('Step not in the agreed workflow')
+    if bool(evidence) == bool(blocked):
+        raise ValueError('Supply one evidence file or a blocking reason')
+    previous = data['steps'][step]
+    if blocked:
+        if checked is not None:
+            raise ValueError('Use --checked with --evidence only')
+        item = {'status': 'blocked', 'reason': blocked}
+        if 'checked' in previous:
+            item['checked'] = previous['checked']
     else:
-        evidence=Path(evidence).resolve()
-        if not evidence.is_file():raise ValueError('Evidence file missing')
-        data['steps'][step]={'status':'done','evidence':str(evidence),'sha256':hashlib.sha256(evidence.read_bytes()).hexdigest()}
-    save(path,data);return data['steps'][step]
+        evidence = Path(evidence).resolve()
+        if not evidence.is_file():
+            raise ValueError('Evidence file missing')
+        item = {'status': 'done', 'evidence': str(evidence), 'sha256': digest(evidence)}
+        if checked is None and 'checked' in previous:
+            raise ValueError('Supply the checked files again with the new review')
+        if checked is not None:
+            items = [{'path': str(Path(name).absolute()), 'sha256': sha.lower()}
+                     for name, sha in checked]
+            issue = checked_issue(items)
+            if issue:
+                raise ValueError(issue)
+            item['checked'] = items
+    data['steps'][step] = item
+    save(path, data)
+    return item
 
 
 def audit(path):
@@ -53,7 +104,11 @@ def audit(path):
         if item.get('status')!='done':remaining[name]=item.get('reason') or 'pending';continue
         evidence=Path(item.get('evidence',''))
         if not evidence.is_file():remaining[name]='evidence_missing'
-        elif hashlib.sha256(evidence.read_bytes()).hexdigest()!=item.get('sha256'):remaining[name]='evidence_changed'
+        elif digest(evidence)!=item.get('sha256'):remaining[name]='evidence_changed'
+        elif 'checked' in item:
+            issue = checked_issue(item['checked'])
+            if issue:
+                remaining[name] = issue
     closeout=lifecycle().audit(data['closeout_ledger']) if data.get('closeout_ledger') else {'complete':False,'remaining':{'ledger':'missing'}}
     return {'complete':not remaining and closeout['complete'],'production_complete':not remaining,'remaining':remaining,'closeout':closeout}
 
@@ -63,10 +118,14 @@ if __name__=='__main__':
     parser.add_argument('action',choices=['init','record','audit']);parser.add_argument('workflow',type=Path)
     parser.add_argument('--series',action='store_true');parser.add_argument('--image-cover',action='store_true')
     parser.add_argument('--step');parser.add_argument('--evidence',type=Path);parser.add_argument('--blocked')
+    parser.add_argument('--checked', nargs=2, action='append', metavar=('FILE','SHA256'),
+                        help='File and its digest from the review. Repeat for each checked file.')
     args=parser.parse_args()
+    if args.checked and args.action != 'record':
+        parser.error('--checked belongs to record')
     try:
         if args.action=='init':result=plan(args.workflow,args.series,args.image_cover)
-        elif args.action=='record':result=record(args.workflow,args.step,args.evidence,args.blocked)
+        elif args.action=='record':result=record(args.workflow,args.step,args.evidence,args.blocked,args.checked)
         else:result=audit(args.workflow)
         print(json.dumps(result,ensure_ascii=False,separators=(',',':')))
         if args.action=='audit' and not result['complete']:parser.exit(1)
