@@ -1,0 +1,4 @@
+interface:
+  display_name: "lyzbcy-ai p图"
+  short_description: "本地修单人照片和竖屏口播，修肤和瘦脸分开调，核对背景直线"
+  default_prompt: "用 $lyzbcy-ai-ptu 给这张照片轻微修肤，保留脸型、神态和背景，另存原尺寸结果并给我左右对照。"

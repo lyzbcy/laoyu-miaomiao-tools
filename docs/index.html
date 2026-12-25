@@ -181,7 +181,7 @@
 
 <!-- SKILLS：商品化网格 -->
 <section id="skills">
-  <h2><span class="num">02</span> 收录的 Skills（<span id="skill-count">13</span> 个）</h2>
+  <h2><span class="num">02</span> 收录的 Skills（<span id="skill-count">19</span> 个）</h2>
   <p class="lede">点开卡片看详情：它是干嘛的、适合什么场景、怎么用、怎么装、在哪下载。skill 越收越多，可以用搜索和翻页找。</p>
 
   <div class="shop-toolbar">
@@ -201,6 +201,15 @@
 
   <!-- ====== 详情数据源（静态保留，页面源码对 AI / 爬虫始终完整可读；JS 读取它渲染上方网格） ====== -->
 
+  <article class="skill skill-detail" id="lyzbcy-ai-ptu" data-name="lyzbcy-ai-ptu" data-title="lyzbcy-ai p图" data-grad="linear-gradient(128deg,#2a193c,#8a3d64 58%,#e6a682)">
+    <div class="skill-head"><span class="emoji">🪞</span><h3>lyzbcy-ai p图</h3><span class="ver">照片与口播 · v0.1.0</span></div>
+    <p class="skill-tag">只想修肤，脸型就不动。想轻收下颌，再对照看看身后的门框还直不直。</p>
+    <div class="field"><div class="label">它能做什么</div><p>单人照片在本机轻微提亮、柔肤，按需开启小头和瘦脸。另存原尺寸 PNG，左边看原图，右边看修后。竖屏口播先分离人像，再逐帧检查蒙版外的背景。</p></div>
+    <div class="field"><div class="label">适合 / 边界</div><p>适合单人近景。照片用 SDR sRGB 的 JPEG 或 RGB PNG。视频接入需要 FFmpeg 和 1080 × 1920 十位裸帧，支持单独导出人像蒙版。多人、遮挡、HDR 照片请先看源码里的适用范围。</p></div>
+    <div class="field"><div class="label">怎么用</div><div class="prompt-box">用 $lyzbcy-ai-ptu 给这张照片轻微修肤，保留我的脸型和神态。别覆盖原图，给我原尺寸 PNG 和一张左右对照。</div></div>
+    <div class="field"><div class="label">怎么安装</div><p>解压后把 <code>lyzbcy-ai-ptu/</code> 放进 Agent 的 skills 目录。按 SKILL.md 在独立 Python 环境安装依赖。首次运行需 curl 下载并校验约 15 MB 的模型，照片和视频留在本机。</p></div>
+    <div class="dl-row"><a class="btn btn-zip" id="dl-lyzbcy-ai-ptu" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.83.0/lyzbcy-ai-ptu.zip">📦 下载 lyzbcy-ai-ptu.zip</a><a class="btn btn-src" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/tree/main/skills/lyzbcy-ai-ptu">查看源码</a></div>
+  </article>
   <article class="skill skill-detail" id="lyzbcy-agents-writer" data-name="lyzbcy-agents-writer" data-title="捞鱼式任务书" data-grad="linear-gradient(135deg,#162a49,#205d86 62%,#91d9cd)">
     <div class="skill-head"><span class="emoji">📝</span><h3>捞鱼式任务书</h3><span class="ver">任务交接 · v0.3.0</span></div>
     <p class="skill-tag">一份 AGENTS.md 就能交接。换个聊天，只说「请阅读这份任务书并完成任务」。</p>
@@ -705,7 +714,7 @@
   <div class="ai-block">
     <h3>这整页可以直接发给 AI</h3>
     <p>本页是<b>语义化、对 AI 友好</b>的介绍页。你可以直接把这一整页（或它的链接）发给你的 AI 助手，AI 就能读懂：</p>
-    <p>· 这里收录了 <code id="skillCount">18 个 skill</code>，分别是 <code>lyzbcy-agents-writer</code>（捞鱼式任务书）、<code>lyzbcy-group-ai-digest</code>（群聊 AI 看点）、 <code>lyzbcy-study-map</code>（理解地图）、<code>lyzbcy-最后的1%</code>（极限执行）、<code>lyzbcy-视频生成提示词润色</code>（分镜润色）、<code>lyzbcy-wechat-autopublish</code>（公众号全自动运营）、<code>lyzbcy-glm53-zcode-eval</code>（GLM-5.3 ZCode 隔离评测）、<code>lyzbcy-xhs-agent</code>（小红书 Agent 浏览器操作）和 <code>lyzbcy-laotian-cosleader</code>（老田式验收）、<code>lyzbcy-tudou-mentor</code>（土豆式 mentor 陪伴）、<code>lyzbcy-qinchuan-scriptwriter</code>（勤川剧本法编剧）和 <code>lyzbcy-qq-napcat-messenger</code>（本机 QQ 自动收发），以及 <code>lyzbcy-video-publish-assistant</code>（多平台视频投稿准备）与 <code>lyzbcy-laoyu-video-production</code>（捞鱼风格视频制作），以及 <code>lyzbcy-shared-regression</code>（PRD 对照与共享回归），以及 <code>lyzbcy-fitness-tracker</code>（健身记录与训练小报）及 <code>lyzbcy-customer-insight-review</code>（客户洞察评审）及 <code>lyzbcy-laoyu-ppt</code>（捞鱼风格PPT）。<br>
+    <p>· 这里收录了 <code id="skillCount">19 个 skill</code>，分别是 <code>lyzbcy-ai-ptu</code>（lyzbcy-ai p图）、<code>lyzbcy-agents-writer</code>（捞鱼式任务书）、<code>lyzbcy-group-ai-digest</code>（群聊 AI 看点）、 <code>lyzbcy-study-map</code>（理解地图）、<code>lyzbcy-最后的1%</code>（极限执行）、<code>lyzbcy-视频生成提示词润色</code>（分镜润色）、<code>lyzbcy-wechat-autopublish</code>（公众号全自动运营）、<code>lyzbcy-glm53-zcode-eval</code>（GLM-5.3 ZCode 隔离评测）、<code>lyzbcy-xhs-agent</code>（小红书 Agent 浏览器操作）和 <code>lyzbcy-laotian-cosleader</code>（老田式验收）、<code>lyzbcy-tudou-mentor</code>（土豆式 mentor 陪伴）、<code>lyzbcy-qinchuan-scriptwriter</code>（勤川剧本法编剧）和 <code>lyzbcy-qq-napcat-messenger</code>（本机 QQ 自动收发），以及 <code>lyzbcy-video-publish-assistant</code>（多平台视频投稿准备）与 <code>lyzbcy-laoyu-video-production</code>（捞鱼风格视频制作），以及 <code>lyzbcy-shared-regression</code>（PRD 对照与共享回归），以及 <code>lyzbcy-fitness-tracker</code>（健身记录与训练小报）及 <code>lyzbcy-customer-insight-review</code>（客户洞察评审）及 <code>lyzbcy-laoyu-ppt</code>（捞鱼风格PPT）。<br>
        · 每个 skill 的用途、适用场景、用法、安装方式、下载直链都在各 skill 的详情里写清楚了（页面上点卡片即可查看，页面源码同样包含全部信息）。<br>
        · 每个 skill 都有<b>直达链接</b>：在本页 URL 后加 <code>#工具名</code>（如 <code>#lyzbcy-视频生成提示词润色</code>）或 <code>#英文id</code>（如 <code>#video-prompt-polish</code>），打开即自动弹出该工具的详情；详情弹窗里的「🔗 复制直达链接」按钮可直接复制。<br>
        · 其中人格蒸馏类 skill（「老田式验收」「土豆式 mentor」）统一归类为<b>「拘灵遣将」</b>——用通用指导规则与重构示例提供角色风格，卡带紫色徽标。<br>
@@ -713,6 +722,7 @@
     <p><b>GLM-5.3 ZCode 隔离评测默认关闭：</b>它可能影响通用任务的灵活性。AI 认为可能需要时必须先询问用户；只有用户把 <code>请使用 LYZBCY 虚拟环境测试</code> 作为明确启用指令后才能运行，引用、讨论或近义表达都不算授权。</p>
     <p style="color:var(--muted);font-size:.92rem">下载链接是 GitHub Releases 直链：</p>
     <ul style="color:var(--muted);font-size:.9rem;margin:6px 0 0">
+      <li>lyzbcy-ai-ptu · <code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.83.0/lyzbcy-ai-ptu.zip</code></li>
       <li>lyzbcy-agents-writer · <code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.81.0/lyzbcy-agents-writer.zip</code></li>
       <li>lyzbcy-group-ai-digest：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.79.0/lyzbcy-group-ai-digest.zip</code></li>
       <li>lyzbcy-laoyu-ppt：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.61.0/lyzbcy-laoyu-ppt.zip</code></li>
@@ -771,9 +781,10 @@
 // —— 强制刷新组件配置（发布时与 docs/version.json 同步修改）——
 window.__FR__ = {
   id: 'laoyu-miaomiao-tools',
-  version: '2026.12.23-1',
+  version: '2026.12.25-1',
   registry: 'version.json',
   changelog: [
+    "2026-12-25 新增 lyzbcy-ai p图 v0.1.0。单人照片可分开修肤和调整轮廓，另存原尺寸 PNG 和左右对照。竖屏口播按镜头保护背景。下载包 v1.83.0。",
     "2026-12-23 捞鱼风格视频制作 v0.14.33 新增真人口播开场试剪：从观众的第一个问题出发，保留现场反应，检查第一条实用信息何时出现。下载包 v1.82.0。",
     "2026-12-21 捞鱼式任务书 v0.3.0 支持单文件交接。把操作约定、写法和进度放在同一份任务书里，收件人无需安装配套工具。下载包 v1.81.0。",
     "2026-12-21 新增捞鱼式任务书 v0.2.0。把需求写成 AGENTS.md，换个聊天也能核对进度、接着做。下载包 v1.80.0。",
@@ -910,6 +921,7 @@ window.__FR__ = {
 <script>
 // release 直链填入（push 后由部署脚本/手动更新 tag）
 const RELEASES = {
+  "lyzbcy-ai-ptu": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.83.0/lyzbcy-ai-ptu.zip",
   "lyzbcy-agents-writer": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.81.0/lyzbcy-agents-writer.zip",
   "lyzbcy-group-ai-digest": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.79.0/lyzbcy-group-ai-digest.zip",
   "lyzbcy-laoyu-ppt": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.61.0/lyzbcy-laoyu-ppt.zip",
@@ -944,7 +956,7 @@ document.getElementById('dl-glm53-zcode-eval').href = RELEASES['glm53-zcode-eval
 function copyForAI(){
   const txt = `【捞鱼妙妙工具 · Agent Skills 收录站】
 
-这里收录捞鱼（lyzbcy）的个人 Agent Skills，每个 skill 独立打包，按需下载。共 18 个 skill：
+这里收录捞鱼（lyzbcy）的个人 Agent Skills，每个 skill 独立打包，按需下载。共 19 个 skill：
 
 1) lyzbcy-study-map（理解地图生成器）
    - 用途：把技术长文/访谈/论文/跨学科材料，生成有原文依据、能追问、能复述的交互式 HTML 理解地图；也适用于课程复习提纲、历年真题、计算题手把手演示。
@@ -1064,6 +1076,10 @@ function copyForAI(){
 18) lyzbcy-agents-writer（捞鱼式任务书 · v0.3.0）
    - 把零散需求写成一份可独立使用的 AGENTS.md，支持单文件续做或沿用已有项目文档。
    - 下载 ZIP ${RELEASES['lyzbcy-agents-writer']}
+
+19) lyzbcy-ai-ptu（lyzbcy-ai p图 · v0.1.0）
+   - 本地单人照片与竖屏口播修饰，默认只修肤，按需调整轮廓。支持照片左右对照与视频人像蒙版。
+   - 下载 ZIP ${RELEASES['lyzbcy-ai-ptu']}
 
 仓库：https://github.com/lyzbcy/laoyu-miaomiao-tools
 介绍页：https://lyzbcy.github.io/laoyu-miaomiao-tools/`;

@@ -1,0 +1,15 @@
+{
+  "name": "lyzbcy-ai-ptu",
+  "version": "0.1.0",
+  "sha256": {
+    "CHANGELOG.md": "f6cb871bdccf13ec11508207b66dce96c2245653433473b85d3aa690b846ecf9",
+    "SKILL.md": "e8a6b2ea9acd1817c9dcf9f33d886be1fed405ecad70f6c314c95355614da061",
+    "agents/openai.yaml": "3f16c43edec9b80e9f8b202893ef0e22747267c6645ee10e8ceeb6b641b8bf78",
+    "requirements.txt": "80980fbd8372a59ea57bc7a9ff2a59d90f906169b56aa58e6344f820a653019d",
+    "scripts/models.py": "fc8aed726b0f726a7ddf7dd77017b8c283b7c86d448a4ec77fb3d3d35e07d612",
+    "scripts/photo.py": "3120513e1b66cf0c3241016692192ffe2b8b0e0d27b3489085bd5aa89e6e344d",
+    "scripts/portrait.py": "fe0bf9fb0f32729290c1e8907d7668f56fccf80de2126f36d80980ed9d15d40e",
+    "tests/test_ptu.py": "986a32f4b77d1bf7006c0e7477037ac5f26f21ccdc7e80487f13a1960ebbe676",
+    "video.md": "57032ad1ba6e13172076c49f8ac946746828b7fd2036f60f14498cdf971a8b31"
+  }
+}

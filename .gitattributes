@@ -2,6 +2,7 @@ skills/software-video-production/** text eol=lf
 skills/lyzbcy-laoyu-video-production/** text eol=lf
 skills/lyzbcy-video-publish-assistant/** text eol=lf
 
+skills/lyzbcy-ai-ptu/** text eol=lf
 skills/lyzbcy-fitness-tracker/** text eol=lf
 skills/lyzbcy-fitness-tracker/**/*.png -text
 skills/lyzbcy-fitness-tracker/**/*.ttf -text
