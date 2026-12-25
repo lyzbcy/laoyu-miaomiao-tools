@@ -2,10 +2,10 @@
   "name": "lyzbcy-video-publish-assistant",
   "version": "1.4.5",
   "sha256": {
-    "CHANGELOG.md": "bd3d582879e66707bbd73850ffb45b3046eed3f5f2ac235c1332b6823c54e453",
+    "CHANGELOG.md": "29e2295363940cd705d3b1aa37258b90ec6fbf3ad3d6494e3365f78ed3272941",
     "CONTRIBUTORS.md": "5b9fe2e831bbaadf479ea7bb7604b2e5be1cb175afd2f8c300cb99f1a294aa7a",
     "SKILL.md": "b9fccc9ab02874835fb282c228029a9f98c7c0cd1300fbfc4d824a885b8fd4ae",
-    "references/automation.md": "438623c243edf45c63e56401855a8ce46d41053797e0a23238c0052d5ce9e481",
+    "references/automation.md": "7e4031a7e4a37246de8b30f4e52dd7967d0776384b341b530da6e89b54d927ca",
     "references/batch-pipeline.md": "6ee363079c51be8eb5173e341efa33d42298c1b048a0ae88f5e0bd829f765a50",
     "references/channel-routes.md": "7515828f007daeacc52c133fc9437d26769075827f83ee2a1e69ce4cec44d690",
     "references/closeout.md": "b66c11a89a4941d8c4522cb90e7c62958022c7487c28de0acf358d2f2db39ba5",
