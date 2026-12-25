@@ -89,12 +89,17 @@ def check(manifest_path):
     platforms = data.get("platforms")
     if not isinstance(platforms, dict) or not platforms:
         raise ValueError("Provide target platforms")
+    advisories = []
     for name, item in platforms.items():
         if (name not in LIMITS and name not in EXTRA) or not isinstance(item, dict):
             raise ValueError("Unknown or invalid platform: " + str(name))
         title = item.get("title", "")
         if not isinstance(title, str) or not title.strip():
             raise ValueError(name+" requires a title")
+        # Some Channels editors count mixed scripts differently. Never rewrite a reviewed title.
+        if name == "wechat_channels" and len(title) > 16:
+            advisories.append(dict(platform=name, code="channels_title_length", length=len(title),
+                message="视频号短标题可能超过 16 字。核对当前编辑页，修改后重新核验文案与授权。"))
         if name in LIMITS and len(title) > LIMITS[name]:
             raise ValueError(f"{name} title must contain 1..{LIMITS[name]} characters (verify current page limits)")
         if not isinstance(item.get("description", ""), str):
@@ -138,7 +143,11 @@ def check(manifest_path):
         if not any(s.get("codec_type") == "video" for s in streams):
             raise ValueError("No video stream")
         media = {"status": "probed", "duration": probe.get("format", {}).get("duration"), "streams": [{k:s.get(k) for k in ("codec_type", "codec_name", "width", "height", "sample_rate", "channels")} for s in streams], "full_decode": "not_performed"}
-    return {"local_preflight": "passed", "video": video, "covers": covers, "platforms": platforms, "media": media, "browser_verification": "not_performed", "publishing_authorization": "must_follow_current_user_request"}
+    report = {"local_preflight": "passed", "video": video, "covers": covers, "platforms": platforms, "media": media, "browser_verification": "not_performed", "publishing_authorization": "must_follow_current_user_request"}
+
+    if advisories:
+        report["copy_advisories"] = advisories
+    return report
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -151,6 +160,8 @@ def main():
         print("Preflight failed: " + str(err), file=sys.stderr)
         return 1
     encoded = json.dumps(report, ensure_ascii=False, indent=2)
+    for advisory in report.get("copy_advisories", []):
+        print(advisory["message"], file=sys.stderr)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(encoded + "\n", encoding="utf8")
