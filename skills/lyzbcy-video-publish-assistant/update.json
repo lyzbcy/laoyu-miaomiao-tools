@@ -1,10 +1,10 @@
 {
   "name": "lyzbcy-video-publish-assistant",
-  "version": "1.4.1",
+  "version": "1.4.4",
   "sha256": {
-    "CHANGELOG.md": "f38c5c193db4ad0211f7b07fce09d240e5c589044124fce37909ecc1b8d5d4f9",
+    "CHANGELOG.md": "bd934016a8ada26a0b4ea957a2ee71493e5d89d8df5317f8d3898d7a6acc83d6",
     "CONTRIBUTORS.md": "06de7568fa8aa5263f3ea1c56d9ff133cdfbfe8c71274cf851228573df0b7630",
-    "SKILL.md": "c8a233d7be323ec1ff25311ab295de787f2dce00d033f4552c8263b104f1cf84",
+    "SKILL.md": "f172f199d597ec166bf515392470b1b96ed83e15895a7c465eca57c8108271da",
     "references/automation.md": "38389c7ca583909cb52e6db5523ecf4fc99d7da66bf619e2fcf15e2c17decd38",
     "references/batch-pipeline.md": "6ee363079c51be8eb5173e341efa33d42298c1b048a0ae88f5e0bd829f765a50",
     "references/channel-routes.md": "dfc3fe5543c789426a2ebb10da6c6dc4f05fbf7c782fd255f243b14e2bf8a882",
@@ -18,7 +18,7 @@
     "references/platforms.md": "97e7101c7453ac6857f05ed246108b4fee7718250724e775eeea7307bfc32c28",
     "references/receipt-recovery.md": "5f9484d0a168b6ce0aa03002df28209941b5b82047ca9f70bfc7e09632cd9118",
     "references/regression.md": "c775323aa5007ed9c4fb1d12a18a14412728411daed886e9eee1e7c8237c8c68",
-    "references/series-batch.md": "952f3d383a0b18033ef081563c90436be88e9649643287204539ef451d885e2b",
+    "references/series-batch.md": "832dd4552c2c6444a96ca5c8a6685f221701c8841acda74eebc07824ea138111",
     "references/studio-schedule.md": "927c93ddd0024ca71e274ffe48c502ce0dc9beac96be911c207664286956e9e1",
     "references/update.md": "61a013227fa66f8da2f4c87e3a8801274c65463053e9e0186d6e319f16117c13",
     "scripts/batch_pipeline.py": "2dd052062362cdc940ffa1cb86205994b3bde381638c407c2e92da5c4df21107",
@@ -45,6 +45,7 @@
     "scripts/studio_checks.py": "bbff82afa799e15857270e52f9f5cbdeac8bccb6d9b86f302c16d4a8d76f919c",
     "scripts/studio_native.py": "ffcdd145b231fe167f4fe91cc42f00007aa54d8b0fe408fd5d7c3f3175027d6d",
     "scripts/update_skill.py": "749e33751666901666c42cdf6c0fcfd3e616b78febe6221673f4c4ca63693941",
+    "scripts/weibo_detail.py": "bdf8ceb122c4dded6b11b2d7e70fac42e9594c09e377a38ee263a5e4b03f71ba",
     "scripts/weibo_video.py": "452a851f2de39d45659cf88241827ec6afd1b8cda9286d8186545a91581f8fae",
     "scripts/x_native.py": "2abdf9895a508ac475a7bc2d7124d31d7385a1f87de9f5b12a6eb249b92fc405",
     "scripts/xiaohongshu.py": "5807a4eb1d5311a675de1f624db792d95bb8094ee1591a6c73fad7e20da00d60",
@@ -69,6 +70,7 @@
     "tests/test_series_batch.py": "edf25cdf3fb612f7466004abce010492724d04ff77207327f9d263c136c23edc",
     "tests/test_studio_native.py": "45a1c094ecfb87cdbfc9f52a5830c9e553ccd09de099dee354ff731d901bbb62",
     "tests/test_wechat_confirmation.py": "c8f7b494c03bacef2fe234422e71a0a7635561b9252a63230a1f35219f3b6fdc",
+    "tests/test_weibo_detail.py": "981d4a5302488a33e72fedf31024ba2b174ac1a4d4748e7927394053058da24e",
     "tests/test_x_readback.py": "7af488834457a20ae6baf6337cd4725fa6c1581232e241772e4f2ae7e9458d9f",
     "tests/test_youtube_recovery.py": "712da7c5dcf1daf6a7b419eb7d0a72aa01a3aef22005c5b53680fbaebfe85e03"
   }

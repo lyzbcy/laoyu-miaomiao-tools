@@ -2,7 +2,7 @@
 name: lyzbcy-laoyu-video-production
 description: 捞鱼风格视频制作与改版，适用于生活 vlog、真人口播、知识讲解、教学和产品/软件演示。用真实素材、视听节奏、动效、配音、封面与交付复盘形成可复用的视频流程；不替代软件开发或漫剧制作。
 metadata:
-  version: 0.14.33
+  version: 0.14.35
   source: https://raw.githubusercontent.com/lyzbcy/laoyu-miaomiao-tools/main/skills/lyzbcy-laoyu-video-production/SKILL.md
 ---
 
@@ -18,6 +18,8 @@ metadata:
 4. **交付或续接投稿。** 交成片及必要重建资料。收到本次发布指令后，将已采用成片、封面、文案和同一项目账本交给 `lyzbcy-video-publish-assistant`。[交接与收尾](docs/run-summary.md)
 
 ## 按任务读取
+
+- 替换片尾时用 [等长片尾核对](docs/editing.md#等长片尾核对) 验证保留区。
 
 - 以首帧作封面、同一场景适配不同画幅或交接多集视频时，先读[首帧与发布交接](docs/frame-handoff.md)。用 `scripts/frame_handoff.py` 核对采用的版本、无损首帧和发布清单。
 - 改剪辑或同步字幕读[剪辑与时间映射](docs/editing.md)。配音、选曲或混音读[声音](docs/audio.md)，用户已选声音优先复用匹配缓存。普通中文旁白默认哈基米风格的曼波音色；`scripts/narrate.py` 是历史 Milora 适配，试用接口曾观察到下架并需月包，不代表当前可用，生成前先核实服务、音色和费用；下架或需付费即停，不自动购买、换声或部署本地模型。详见[默认中文配音](docs/audio.md#默认中文配音跨电脑)。用创作台画布/剪辑/打标或识别本机工具链版本时读[创作台](docs/creator-studio.md)，不复制旧画布副本进项目。
