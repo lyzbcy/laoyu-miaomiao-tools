@@ -1,10 +1,10 @@
 {
   "name": "lyzbcy-laoyu-video-production",
-  "version": "0.14.34",
+  "version": "0.14.35",
   "sha256": {
-    "CHANGELOG.md": "4830bdbb2355c961671983a4a019585e90a02b48339bfe3ae1f34c6da703b2fc",
+    "CHANGELOG.md": "01c266fa40e7da912e7fd4dd7634cc02993feabd4661ee165a44d3a3cdba9733",
     "CONTRIBUTORS.md": "8b6b111f9dfb57af6bd3d2dfed4e57661f9d89ab5b9cbcc82f706e85cd17004e",
-    "SKILL.md": "e80872a0acf2697373721bc314f309c3cdf9efb0fd1de21d3743f330ad77c73c",
+    "SKILL.md": "2e2fbbd7a915e5d2833c39829b59fefb218480ebeeb7a00855c897f45897c0fc",
     "agents/openai.yaml": "808a94875661f10be8394865a2d9010a8fe852e2e1269eb9dbc498c86a05fc3e",
     "assets/advanced-cases.json": "dcea350cb18338a2b4e8b237eca7ff662f72a27978e42bbb2ef336b8a9eb3665",
     "assets/remotion-game-highlights/python/beats.py": "493f8640478e066f0d21f55c1648e127c3ef6e633e2ac6b4fcc018f635fd4014",
@@ -68,7 +68,7 @@
     "docs/creator-studio.md": "965e61d7f28c78720def4776493c7032262787730b37e1a289876011f75ae933",
     "docs/delivery.md": "38294cffa6cf0e4de2748afce0a70eed1c893a74a5352adce36d18a9cbf82d62",
     "docs/document.md": "c2db5a021790b2c903622e8b5661573874eac0c00ff94cfdd228738f49aefbdb",
-    "docs/editing.md": "91295d1c09001a360ab7eb10e7cf38d255c11696e6dc5024f54d4a0eb0eaa907",
+    "docs/editing.md": "1bb7a3b9a8ac533c8bd46d41153bc2cad31a8d018b57cfe01a70c3a59daf4f21",
     "docs/evolution.md": "0e3ca9c4b8acec8bcd627fdfa3143df432bdd07f93e6336fee2a5c7a310780fd",
     "docs/exemplars.md": "c0665a8a48e479039190ea596d4c2f869b029f6be19f31993255ab4486b8d390",
     "docs/footage.md": "238bc7d17ac05a8022ba50e2897581e076ec4a2ec920c7c49a6388ccd6be23e4",
@@ -91,6 +91,7 @@
     "references/tool-workflow.md": "b4e2579891d098f88459a64c7055d5a977b162b683e6cd08e6c5e9b785eea928",
     "references/update.md": "11227136cc0269852a2972f02e50189477acfc8fc953f4158201156b6372e6f3",
     "scripts/SyntheticSpeech.cs": "6b57483a46af260ac5e3d61d65848d0ed30d5c62e62c22cd6078e68777fd362f",
+    "scripts/check_tail.py": "f045c0fbf796769a97085e6b3e8b733f90c3ac885a5b7b5518492f22d5b5d76f",
     "scripts/closeout.py": "4dd744a3348df1281560a47bbe5a5715b3d7b0150ccf17e272563a4200b94491",
     "scripts/cut_review.py": "7fe98e253e5ab381d51d67e12c983ee6500b40198edd4a07173ed5f69cbcd700",
     "scripts/edit_plan.py": "52c9a6770d52357c515b83f8ccce0f480e88a4eea23f22fb327a908171231685",
@@ -113,6 +114,7 @@
     "scripts/teaching_timeline.py": "4f63f92030340bfd9e170739ba40002a3b007fffc0d09ad8bb26c774cb191770",
     "scripts/tests/smoke_song_grid.py": "5e04233991df7cfd0514024a1d4c2ca027796c2fb1477dd0e79ac77a0dd9d45d",
     "scripts/tests/test_advanced.cjs": "d41e1d849390e98a7ad1382820dfb511b69f14a2b4a971b843123e37aad41c3b",
+    "scripts/tests/test_check_tail.py": "42db28689fd3acadcdac3cb4623d510de5b7f11434f82566fb8a4008d64acc15",
     "scripts/tests/test_frame_handoff.py": "e12761952bc124bd6a9512e16c7b027b4400e7c285f38cecac1fe1fd4e6d0716",
     "scripts/tests/test_game_highlights_template.py": "546c959e5324e22da53283cdcf4186d0cc88e547a49e1a26d3a37a3bd6b4ae44",
     "scripts/tests/test_motion_models.cjs": "37f740ef334fe92da838efc0c825083d94496af80a572f0256f67de4f510d99c",
@@ -133,6 +135,6 @@
     "scripts/upstream_native.py": "b30dc3d785f35aa8065b5e5b3b883931b6f74adaae38ecf85ae9eca60c430ab4",
     "scripts/verify_upstream.py": "86afe8620b0bdae94dda419fa64fdda697562623efe60bfe21c3146cdd943b1f",
     "scripts/workflow_audit.py": "29db7b8b08e61c191fd495baa8b13cfb003f9a467ae1ce42d755c32332b26409",
-    "version.json": "61f517fd2b91ff0fe96e673f795fc870e613c5d5d41c201d2888d2ea90a870da"
+    "version.json": "0c7c09f825d46ac53f94b656ec990b69818a41768a59e6302c1c5c5b9c7e223e"
   }
 }

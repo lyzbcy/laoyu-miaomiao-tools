@@ -2,11 +2,13 @@
 name: lyzbcy-video-publish-assistant
 description: 处理单条或多集视频的跨平台投稿、原生定时与回执。核对账号、画质、封面、文案和本次授权，估算批次带宽，跨站并行处理已适配步骤，提交不明时只查原稿。
 metadata:
-  version: 1.4.3
+  version: 1.4.4
   source: https://raw.githubusercontent.com/lyzbcy/laoyu-miaomiao-tools/main/skills/lyzbcy-video-publish-assistant/SKILL.md
 ---
 
 # 多平台投稿
+
+微博正文截断时走[同条详情核对](references/series-batch.md#微博列表截断)。
 
 优先运行已有脚本和账号已授权、已核验的接口。上传、排期、回读分别选可用入口。有既有回执先查原对象，只有缺口才打开发布器。稳定步骤随脚本、验证和最短调用示例一起回流。
 
@@ -28,7 +30,7 @@ metadata:
 3. **单次提交并核验。** 点提交前记尝试。结果不明、审核中或用户已手动提交时，按本期记录只读核验，避免重复上传或提交。回执区分草稿、受理、审核、平台内发布和公众可访问。
 4. **交付回执。** 逐平台报告实际状态、可验证链接和待办。接续制作时沿用同一项目及收尾账本。[收尾与恢复资料](references/closeout.md)
 
-当前发布助手版本见页首 metadata.version（开发版 1.4.3，未正式发行）。当上传页给出作品 ID，立即把它与本集绑定。后续 ID 改变或消失就停止写入。YouTube 的传输、版权、排期和回执按[分阶段核验](references/studio-schedule.md)执行。
+当前发布助手版本见页首 metadata.version（开发版 1.4.4，未正式发行）。当上传页给出作品 ID，立即把它与本集绑定。后续 ID 改变或消失就停止写入。YouTube 的传输、版权、排期和回执按[分阶段核验](references/studio-schedule.md)执行。
 
 ## 图文与视频分开授权
 
