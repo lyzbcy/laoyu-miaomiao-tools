@@ -3,6 +3,7 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import json
 from browser import UIError
+from local_queue_policy import paused as locally_paused
 
 def platform_queues(rows, worker, workers=3):
     """worker(row) returns True only after receipt verification. No automatic retries."""
@@ -37,6 +38,8 @@ def platform_queues(rows, worker, workers=3):
                 try:
                     if row.get('submission_attempted') or row.get('upload_attempted'):
                         state='readback_only'
+                    elif locally_paused(platform):
+                        state='local_pause'
                     else:state='verified' if worker(row) is True else 'pending'
                 except Exception as exc:
                     state='inspect';reason=type(exc).__name__

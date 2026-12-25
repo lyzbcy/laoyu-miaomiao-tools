@@ -1,10 +1,10 @@
 {
   "name": "lyzbcy-laoyu-video-production",
-  "version": "0.14.35",
+  "version": "0.14.36",
   "sha256": {
-    "CHANGELOG.md": "01c266fa40e7da912e7fd4dd7634cc02993feabd4661ee165a44d3a3cdba9733",
+    "CHANGELOG.md": "db2a8b3f6dc1e4168cd214a42d2ef550d06d6b8186f80122863a3845d1e8d130",
     "CONTRIBUTORS.md": "8b6b111f9dfb57af6bd3d2dfed4e57661f9d89ab5b9cbcc82f706e85cd17004e",
-    "SKILL.md": "2e2fbbd7a915e5d2833c39829b59fefb218480ebeeb7a00855c897f45897c0fc",
+    "SKILL.md": "1ed99b80bfe0a38e40fbb6c35451e82c1e8b777b865069f359247aa285285ac3",
     "agents/openai.yaml": "808a94875661f10be8394865a2d9010a8fe852e2e1269eb9dbc498c86a05fc3e",
     "assets/advanced-cases.json": "dcea350cb18338a2b4e8b237eca7ff662f72a27978e42bbb2ef336b8a9eb3665",
     "assets/remotion-game-highlights/python/beats.py": "493f8640478e066f0d21f55c1648e127c3ef6e633e2ac6b4fcc018f635fd4014",
@@ -66,7 +66,7 @@
     "docs/cloud-transcription.md": "895666dd26784eab89d4770fdc25292b742d775cab1c81e4b3c3660cfb94e109",
     "docs/creative.md": "db2eb8f0df34efc591426311380e5fcb0d7024a3ed46a303db6f9824e53d66c7",
     "docs/creator-studio.md": "965e61d7f28c78720def4776493c7032262787730b37e1a289876011f75ae933",
-    "docs/delivery.md": "38294cffa6cf0e4de2748afce0a70eed1c893a74a5352adce36d18a9cbf82d62",
+    "docs/delivery.md": "bade5ae172428fbf35f8a57c7a2c1620fd752d4e03325cf50f30f9f4c2b1d667",
     "docs/document.md": "c2db5a021790b2c903622e8b5661573874eac0c00ff94cfdd228738f49aefbdb",
     "docs/editing.md": "1bb7a3b9a8ac533c8bd46d41153bc2cad31a8d018b57cfe01a70c3a59daf4f21",
     "docs/evolution.md": "0e3ca9c4b8acec8bcd627fdfa3143df432bdd07f93e6336fee2a5c7a310780fd",
@@ -135,6 +135,6 @@
     "scripts/upstream_native.py": "b30dc3d785f35aa8065b5e5b3b883931b6f74adaae38ecf85ae9eca60c430ab4",
     "scripts/verify_upstream.py": "86afe8620b0bdae94dda419fa64fdda697562623efe60bfe21c3146cdd943b1f",
     "scripts/workflow_audit.py": "29db7b8b08e61c191fd495baa8b13cfb003f9a467ae1ce42d755c32332b26409",
-    "version.json": "0c7c09f825d46ac53f94b656ec990b69818a41768a59e6302c1c5c5b9c7e223e"
+    "version.json": "3dcfe77dcb1ebf23423a3e3a4044588ff3ff9d20ea2c3b086190b38fb338360a"
   }
 }

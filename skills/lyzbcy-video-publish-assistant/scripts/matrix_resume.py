@@ -1,6 +1,7 @@
 """Compact read-only resumption queue; never opens tabs or publishes."""
 import argparse, json
 from pathlib import Path
+from local_queue_policy import paused
 
 
 def pending(matrix):
@@ -18,6 +19,10 @@ def pending(matrix):
                 next_step = 'human_verification_or_current_publication_readback'
             if status == 'published_user_confirmed':
                 next_step = 'readback_only_never_resubmit'
+            if next_step == 'inspect_existing_object' and paused(platform):
+                if not row.get('upload_attempted') and status in ('unknown','pending','ready','candidate','not_started'):
+                    continue
+                next_step = 'query_only'
             output.append({'episode': episode['episode'], 'platform': platform, 'status': status, 'next': next_step})
     return output
 

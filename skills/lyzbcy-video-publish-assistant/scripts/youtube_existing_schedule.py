@@ -54,6 +54,8 @@ def schedule(receipt, token, persist, request=http, *, series):
     if not current:
         if receipt.get('submission_attempted'):
             raise RuntimeError('Prior schedule mutation is awaiting readback')
+        from local_queue_policy import require_active
+        require_active('youtube')
         update = {k:status[k] for k in ('privacyStatus','embeddable','license','publicStatsViewable',
                   'selfDeclaredMadeForKids','containsSyntheticMedia') if k in status}
         update['publishAt'] = when.isoformat()

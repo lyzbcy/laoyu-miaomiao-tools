@@ -45,3 +45,6 @@ X正文中的表情可能渲染为img[alt]，innerText会漏字。x-confirm在�
 - 视频号：图文必须检查自动背景音乐，有跨平台名称或不匹配则选择「不添加音乐」；视频和图文独立确认 AI。公众号必须已登录，正文内引用本期视频号的真实项目，未授权群发则关闭群发；公众号没有现成有效 API 配置时保留扫码流程，不假装文章已发表。
 
 复用步骤：`media-drop` 用 `observed_url`、`observed_drop_selector` 与审批素材；`image-sequential` 用 `observed_url`、`file_input_selector`、`ready_selector`（远程就绪图像）；`image-sequential-drop` 用 `observed_url`、`observed_drop_selector`、`data_image_selector`。图文 plan 需 `image_manifest`、`confirmed_this_image_set:true`、`authorized_image_manifest_sha256` 及对应最终 `video_sha256`，逐个已批准哈希、顺序、路径核对。逐张数据预览模式仅返回哈希/尺寸，禁止将 base64 整图输出到 Agent 上下文。所有选择记录尝试，不代表发布；保存重开再核对，已收到提交回执禁止重传。以上实测路径已抽为参数化步骤，离线测试不替代真实平台验证。
+
+
+通用拖放和逐图上传在配置暂停项时须指定目标平台键 `platform`。视频拖放要求 `confirmed_this_video: true` 且 `authorized_sha256` 对应本次视频。图文使用独立的 `confirmed_this_image_set: true` 与 `authorized_image_manifest_sha256`。只在本次授权范围内填入，不从另一种形态继承。

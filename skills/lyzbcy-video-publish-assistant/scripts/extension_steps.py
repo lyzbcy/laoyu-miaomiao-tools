@@ -6,6 +6,7 @@ import argparse, hashlib, json, time, datetime
 from urllib.parse import urlparse, parse_qs
 from pathlib import Path
 from browser import Browser, UIError, digest
+from local_queue_policy import check_extension
 
 
 def save(path, value):
@@ -144,6 +145,7 @@ def x_recover_selected_file(b, selector, video):
 
 
 def x_prepare(b, plan, journal):
+    check_extension('x-prepare', plan)
     video = source(plan)
     b.focus()  # Actual background-tab event delivery; measure after enabling.
     b.wait(lambda: x_inspect(b).get('fileInput'), timeout=20)
@@ -178,6 +180,7 @@ def x_prepare(b, plan, journal):
 
 
 def x_submit(b, plan, journal):
+    check_extension('x-submit', plan)
     source(plan)
     if not plan.get('confirmed_this_video') or plan.get('authorized_sha256') != plan['video_sha256']:
         raise UIError('Explicit authorization bound to this video fingerprint required')
@@ -302,12 +305,16 @@ def native_drop(b, selector, files):
 
 
 def image_route_check(b, plan):
+    check_extension('media-drop', plan)
     if b.js('location.href')!=plan['observed_url']:
         raise UIError('Current editor URL changed; reconcile before upload')
 
 
 def media_drop(b, plan, journal):
     image_route_check(b,plan)
+    if 'image_manifest' not in plan and (plan.get('confirmed_this_video') is not True
+            or plan.get('authorized_sha256') != plan.get('video_sha256')):
+        raise UIError('Missing explicit authorization for this video')
     files=approved_images(plan) if 'image_manifest' in plan else [source(plan)]
     return mutation(journal,plan,'upload',lambda:native_drop(b,plan['observed_drop_selector'],files))
 
@@ -354,6 +361,7 @@ def image_sequential_drop(b, plan, journal):
 
 
 def shadow_upload(b, plan, journal):
+    check_extension('channels-upload', plan)
     video = source(plan)
     expression = "document.querySelector('wujie-app').shadowRoot.querySelector('input[type=file][accept^=video]')"
     result = b.cdp('Runtime.evaluate', expression=expression, returnByValue=False)['result']
@@ -416,6 +424,7 @@ def wechat_confirm(b, plan, journal):
 
 
 def channels_order(b, plan, journal):
+    check_extension('channels-order', plan)
     # Start with the real 更改排序 dialog already open; no framework state mutation.
     code = """(()=>{const r=document.querySelector('wujie-app').shadowRoot;
     return JSON.stringify([...r.querySelectorAll('.collection-order-draggable-list .drag-feed')].map(e=>{
@@ -451,6 +460,7 @@ def main():
     p.add_argument('--journal', required=True)
     args = p.parse_args()
     plan = json.loads(Path(args.plan).read_text(encoding='utf-8'))
+    check_extension(args.action, plan)
     read_state(args.journal, plan)
     b = Browser(plan['session'])
     b.send('attach_tab', {'tabId': plan['tab_id']})

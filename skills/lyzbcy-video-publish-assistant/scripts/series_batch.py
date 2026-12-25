@@ -1,5 +1,6 @@
 """Show or resume an authorized diary batch. Status never opens a browser."""
 import argparse
+from local_queue_policy import paused
 from collections import Counter
 import hashlib
 import json
@@ -47,7 +48,7 @@ def check(run, row):
     if not receipt.exists():
         if any(directory.glob(key+'-attempt*.json')) or (key=='x' and (directory/'x-plan.json').exists()):
             return 'hold_prior_attempt'
-        return 'ready'
+        return 'local_pause' if paused(key) else 'ready'
     state = read(receipt)
     if key == 'x':
         plan = read(directory / 'x-plan.json')

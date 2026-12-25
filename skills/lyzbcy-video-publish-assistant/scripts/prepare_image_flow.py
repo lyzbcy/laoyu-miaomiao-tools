@@ -78,23 +78,27 @@ def make_card(card,root,video,i,total,plan=None):
     drawtext(d,(70,1348),f"{i:02d} / {total:02d}   ·   {card.get('footer','来自最终成片')}",25,MUTED,width=930)
     return im
 def verify(out,video,plan,content_id,src_hash):
+    def require(condition):
+        if not condition:
+            raise ValueError("Image flow does not match the reviewed master, plan or file list")
     m=json.loads((out/"manifest.json").read_text(encoding="utf-8"))
-    assert m["source_video_sha256"]==src_hash and Path(m["source_video"]).resolve()==video
-    assert m["plan_sha256"]==digest(plan) and m["content_id"]==content_id
+    require(m["source_video_sha256"]==src_hash and Path(m["source_video"]).resolve()==video)
+    require(m["plan_sha256"]==digest(plan) and m["content_id"]==content_id)
     images=m["images"]
-    assert [a["order"] for a in images]==list(range(1,len(images)+1))
-    assert sorted(a["path"] for a in images)==sorted(p.name for p in out.glob("*.jpg"))
+    require(bool(images))
+    require([a["order"] for a in images]==list(range(1,len(images)+1)))
+    require(sorted(a["path"] for a in images)==sorted(p.name for p in out.glob("*.jpg")))
     for a in images:
         p=out/a["path"]
-        assert digest(p)==a["sha256"]
+        require(digest(p)==a["sha256"])
         with Image.open(p) as im:
-            assert list(im.size)==a["dimensions"]==[W,H]
+            require(list(im.size)==a["dimensions"]==[W,H])
             im.load()
     expected={(p,f) for p,forms in ROUTES.items() for f in forms}
-    assert {(r["platform"],r["form"]) for r in m["matrix"]}==expected
-    assert len(m["matrix"])==len(expected)
-    assert m["mode"]=="prepare" and not any(m["approval"].values())
-    assert all(not r["release_authorized"] for r in m["matrix"])
+    require({(r["platform"],r["form"]) for r in m["matrix"]}==expected)
+    require(len(m["matrix"])==len(expected))
+    require(m["mode"]=="prepare" and not any(m["approval"].values()))
+    require(all(not r["release_authorized"] for r in m["matrix"]))
     return m
 
 def main():
@@ -117,6 +121,7 @@ def main():
     cards=data["cards"]; root=plan.parent
     if not cards or not any(c.get("frame") is not None for c in cards): raise ValueError("Require genuine final-video frames.")
     out.mkdir(parents=True,exist_ok=True)
+    if any(out.iterdir()): raise ValueError("Choose an empty output folder, or use --verify-only")
     assets=[]
     for i,card in enumerate(cards,1):
         im=make_card(card,root,video,i,len(cards),data)

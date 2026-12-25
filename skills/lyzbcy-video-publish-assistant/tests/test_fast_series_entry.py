@@ -3,6 +3,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 import batch_pipeline as q
 from test_batch_pipeline import Driver,example
@@ -15,6 +16,7 @@ class Series(unittest.TestCase):
         tmp=tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root=Path(tmp.name)
+        self.enterContext(patch.object(Path, "home", return_value=self.root))
 
     def make(self):
         site='tiktok'
@@ -31,6 +33,17 @@ class Series(unittest.TestCase):
                  status='authorized_for_schedule_only',review_fingerprint=j.fingerprint)
         auth=dict(authorizedToPublish=True,scope='video_only',rows=[row])
         (self.root/'发布清单-已授权.json').write_text(json.dumps(auth))
+
+    def test_local_pause_preserves_prior_attempts(self):
+        self.make()
+        config=self.root/'.config'/'lyzbcy-video-publish-assistant'/'queue.json'
+        config.parent.mkdir(parents=True)
+        config.write_text(json.dumps({'paused':['tiktok']}))
+        report=inspect(self.root)[0]
+        self.assertEqual(report['counts'],{'local_pause':1})
+        self.assertEqual(report['remaining_upper']['bytes'],0)
+        (self.root/'day1'/'tiktok-4k-schedule.json').write_text('{"status":"upload_attempted"}')
+        self.assertEqual(inspect(self.root)[0]['counts'],{'readback_only':1})
 
     def test_log_without_receipt_means_readback_only(self):
         self.make()

@@ -1,11 +1,16 @@
 from pathlib import Path
 import unittest,sys
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
+import tempfile
 from types import SimpleNamespace
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from publish import Publisher
 from browser import UIError
 class UploadReady(unittest.TestCase):
+ def setUp(self):
+  home = Path(self.enterContext(tempfile.TemporaryDirectory()))
+  self.enterContext(patch.object(Path, 'home', return_value=home))
+
  def test_no_save_click_when_upload_still_pending(self):
   p=SimpleNamespace(p='douyin',j={},body=lambda:'上传过程中请不要删除/移动文件\n取消上传',b=Mock(),tap=Mock())
   p.b.wait.side_effect=UIError('timeout')
