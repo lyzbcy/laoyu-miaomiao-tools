@@ -2,7 +2,7 @@
   "name": "lyzbcy-laoyu-video-production",
   "version": "0.14.36",
   "sha256": {
-    "CHANGELOG.md": "db2a8b3f6dc1e4168cd214a42d2ef550d06d6b8186f80122863a3845d1e8d130",
+    "CHANGELOG.md": "3f737be3427693fcd81487f69a006c8168f30ad0a094a9cc15ddd0806c83e8e5",
     "CONTRIBUTORS.md": "8b6b111f9dfb57af6bd3d2dfed4e57661f9d89ab5b9cbcc82f706e85cd17004e",
     "SKILL.md": "1ed99b80bfe0a38e40fbb6c35451e82c1e8b777b865069f359247aa285285ac3",
     "agents/openai.yaml": "808a94875661f10be8394865a2d9010a8fe852e2e1269eb9dbc498c86a05fc3e",
@@ -71,7 +71,7 @@
     "docs/editing.md": "1bb7a3b9a8ac533c8bd46d41153bc2cad31a8d018b57cfe01a70c3a59daf4f21",
     "docs/evolution.md": "0e3ca9c4b8acec8bcd627fdfa3143df432bdd07f93e6336fee2a5c7a310780fd",
     "docs/exemplars.md": "c0665a8a48e479039190ea596d4c2f869b029f6be19f31993255ab4486b8d390",
-    "docs/footage.md": "238bc7d17ac05a8022ba50e2897581e076ec4a2ec920c7c49a6388ccd6be23e4",
+    "docs/footage.md": "9499499ab33bb6988a7f74d851e6737bec97860afd9771ac676b062bafc146fc",
     "docs/frame-handoff.md": "1aa2a1f3a5d89bf5f35f03b16098c0241f4269614b232bc8ec1be4bf72f8b91b",
     "docs/game-highlights.md": "dd7301a418bae5699b789e17b0f6bebd660162c3465f809b580c57067a009bff",
     "docs/integration.md": "e6fa8e201455d481575f407497bd61c2c4e0b502e756402e707975b9f162e861",
