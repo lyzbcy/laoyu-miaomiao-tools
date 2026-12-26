@@ -1,0 +1,10 @@
+{
+  "name": "lyzbcy-hr-agent",
+  "version": "0.1.0",
+  "sha256": {
+    "CHANGELOG.md": "71aeb3aafc03da59ad2c811c7942528dc6986522042c882c0b46718cb02879cd",
+    "SKILL.md": "1bd87fa3a085c9adbf5d8570cab6e4107119be33984c75f9547d059b9ff6b54b",
+    "agents/openai.yaml": "18a65f988e7679b364404a98ca1c7e19eefd94be8aab61f44f7f866a2f016482",
+    "scripts/check.py": "e0f7c7c6f482140d5d5f872db2cd48d667b15bbc455fedf3f9f73fce9a3fc391"
+  }
+}

@@ -10,6 +10,7 @@
 
 | Skill | 一句话 | 下载 |
 |-------|--------|------|
+| 🕰️ HR Agent 管理员 · `lyzbcy-hr-agent` v0.1.0 | 动态巡检 Codex 任务，断流时接续，已完成的不催，额度回满时核实停工 | [下载 ZIP](https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.84.0/lyzbcy-hr-agent.zip) |
 | 🪞 lyzbcy-ai p图 · `lyzbcy-ai-ptu` v0.1.0 | 本地修单人照片和竖屏口播，修肤与改形分开调，照片可导出原尺寸 PNG 和左右对照 | [下载 ZIP](https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.83.0/lyzbcy-ai-ptu.zip) |
 | 📝 捞鱼式任务书 · `lyzbcy-agents-writer` v0.3.0 | 一份 AGENTS.md 交给别人就能用，换个聊天从上次进度继续 | [下载 ZIP](https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.81.0/lyzbcy-agents-writer.zip) |
 | 🗞️ 群聊 AI 看点 · `lyzbcy-group-ai-digest` v0.4.0 | 轻读海报和高清热点导图，分榜核实、按事件给出分人群建议，只预览 | [下载 ZIP](https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.79.0/lyzbcy-group-ai-digest.zip) |

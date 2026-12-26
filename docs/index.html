@@ -206,6 +206,15 @@
 
   <!-- ====== 详情数据源（静态保留，页面源码对 AI / 爬虫始终完整可读；JS 读取它渲染上方网格） ====== -->
 
+  <article class="skill skill-detail" id="lyzbcy-hr-agent" data-name="lyzbcy-hr-agent" data-title="HR Agent 管理员" data-grad="linear-gradient(125deg,#11314a,#116760 60%,#d4a45b)">
+    <div class="skill-head"><span class="emoji">🕰️</span><h3>HR Agent 管理员</h3><span class="ver">任务调度 · v0.1.0</span></div>
+    <p class="skill-tag">哪个任务断了，哪个已经交卷？帮你盯着 Codex，断流才接续，交卷就收工。</p>
+    <div class="field"><div class="label">它能做什么</div><p>定时看会话状态，自动发现新任务。遇到断流，先看最后一条回执，再提醒原会话从断点继续。根据账号剩余额度建议并行工作，回满时通知在跑的任务停工并核实。</p></div>
+    <div class="field"><div class="label">适合 / 边界</div><p>适合同时跑多个 Codex 任务。需要客户端支持定时巡检和额度查询，跨会话通知需要相应工具及授权。休眠或断网可能延迟巡检，收到停工消息后还要确认任务是否停下。</p></div>
+    <div class="field"><div class="label">怎么用</div><div class="prompt-box">用 $lyzbcy-hr-agent 每五分钟检查我现在和后来新开的任务。断流就提醒原会话接着做，完成的别催。周额度回满时通知在跑的任务停工，告诉我还有哪些没停。</div></div>
+    <div class="field"><div class="label">怎么安装</div><p>解压，把 <code>lyzbcy-hr-agent/</code> 放进 Codex 的 skills 目录，在新会话里说清要管哪些任务。随包的额度判断脚本只用 Python 3 标准库。</p></div>
+    <div class="dl-row"><a class="btn btn-zip" id="dl-lyzbcy-hr-agent" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.84.0/lyzbcy-hr-agent.zip">📦 下载 lyzbcy-hr-agent.zip</a><a class="btn btn-src" href="https://github.com/lyzbcy/laoyu-miaomiao-tools/tree/main/skills/lyzbcy-hr-agent">查看源码</a></div>
+  </article>
   <article class="skill skill-detail" id="lyzbcy-ai-ptu" data-name="lyzbcy-ai-ptu" data-title="lyzbcy-ai p图" data-grad="linear-gradient(128deg,#2a193c,#8a3d64 58%,#e6a682)">
     <div class="skill-head"><span class="emoji">🪞</span><h3>lyzbcy-ai p图</h3><span class="ver">照片与口播 · v0.1.0</span></div>
     <p class="skill-tag">只想修肤，脸型就不动。想轻收下颌，再对照看看身后的门框还直不直。</p>
@@ -719,7 +728,7 @@
   <div class="ai-block">
     <h3>这整页可以直接发给 AI</h3>
     <p>本页是<b>语义化、对 AI 友好</b>的介绍页。你可以直接把这一整页（或它的链接）发给你的 AI 助手，AI 就能读懂：</p>
-    <p>· 这里收录了 <code id="skillCount">19 个 skill</code>，分别是 <code>lyzbcy-ai-ptu</code>（lyzbcy-ai p图）、<code>lyzbcy-agents-writer</code>（捞鱼式任务书）、<code>lyzbcy-group-ai-digest</code>（群聊 AI 看点）、 <code>lyzbcy-study-map</code>（理解地图）、<code>lyzbcy-最后的1%</code>（极限执行）、<code>lyzbcy-视频生成提示词润色</code>（分镜润色）、<code>lyzbcy-wechat-autopublish</code>（公众号全自动运营）、<code>lyzbcy-glm53-zcode-eval</code>（GLM-5.3 ZCode 隔离评测）、<code>lyzbcy-xhs-agent</code>（小红书 Agent 浏览器操作）和 <code>lyzbcy-laotian-cosleader</code>（老田式验收）、<code>lyzbcy-tudou-mentor</code>（土豆式 mentor 陪伴）、<code>lyzbcy-qinchuan-scriptwriter</code>（勤川剧本法编剧）和 <code>lyzbcy-qq-napcat-messenger</code>（本机 QQ 自动收发），以及 <code>lyzbcy-video-publish-assistant</code>（多平台视频投稿准备）与 <code>lyzbcy-laoyu-video-production</code>（捞鱼风格视频制作），以及 <code>lyzbcy-shared-regression</code>（PRD 对照与共享回归），以及 <code>lyzbcy-fitness-tracker</code>（健身记录与训练小报）及 <code>lyzbcy-customer-insight-review</code>（客户洞察评审）及 <code>lyzbcy-laoyu-ppt</code>（捞鱼风格PPT）。<br>
+    <p>· 这里收录了 <code id="skillCount">20 个 skill</code>，分别是 <code>lyzbcy-hr-agent</code>（HR Agent 管理员）、<code>lyzbcy-ai-ptu</code>（lyzbcy-ai p图）、<code>lyzbcy-agents-writer</code>（捞鱼式任务书）、<code>lyzbcy-group-ai-digest</code>（群聊 AI 看点）、 <code>lyzbcy-study-map</code>（理解地图）、<code>lyzbcy-最后的1%</code>（极限执行）、<code>lyzbcy-视频生成提示词润色</code>（分镜润色）、<code>lyzbcy-wechat-autopublish</code>（公众号全自动运营）、<code>lyzbcy-glm53-zcode-eval</code>（GLM-5.3 ZCode 隔离评测）、<code>lyzbcy-xhs-agent</code>（小红书 Agent 浏览器操作）和 <code>lyzbcy-laotian-cosleader</code>（老田式验收）、<code>lyzbcy-tudou-mentor</code>（土豆式 mentor 陪伴）、<code>lyzbcy-qinchuan-scriptwriter</code>（勤川剧本法编剧）和 <code>lyzbcy-qq-napcat-messenger</code>（本机 QQ 自动收发），以及 <code>lyzbcy-video-publish-assistant</code>（多平台视频投稿准备）与 <code>lyzbcy-laoyu-video-production</code>（捞鱼风格视频制作），以及 <code>lyzbcy-shared-regression</code>（PRD 对照与共享回归），以及 <code>lyzbcy-fitness-tracker</code>（健身记录与训练小报）及 <code>lyzbcy-customer-insight-review</code>（客户洞察评审）及 <code>lyzbcy-laoyu-ppt</code>（捞鱼风格PPT）。<br>
        · 每个 skill 的用途、适用场景、用法、安装方式、下载直链都在各 skill 的详情里写清楚了（页面上点卡片即可查看，页面源码同样包含全部信息）。<br>
        · 每个 skill 都有<b>直达链接</b>：在本页 URL 后加 <code>#工具名</code>（如 <code>#lyzbcy-视频生成提示词润色</code>）或 <code>#英文id</code>（如 <code>#video-prompt-polish</code>），打开即自动弹出该工具的详情；详情弹窗里的「🔗 复制直达链接」按钮可直接复制。<br>
        · 其中人格蒸馏类 skill（「老田式验收」「土豆式 mentor」）统一归类为<b>「拘灵遣将」</b>——用通用指导规则与重构示例提供角色风格，卡带紫色徽标。<br>
@@ -727,6 +736,7 @@
     <p><b>GLM-5.3 ZCode 隔离评测默认关闭：</b>它可能影响通用任务的灵活性。AI 认为可能需要时必须先询问用户；只有用户把 <code>请使用 LYZBCY 虚拟环境测试</code> 作为明确启用指令后才能运行，引用、讨论或近义表达都不算授权。</p>
     <p style="color:var(--muted);font-size:.92rem">下载链接是 GitHub Releases 直链：</p>
     <ul style="color:var(--muted);font-size:.9rem;margin:6px 0 0">
+      <li>lyzbcy-hr-agent · <code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.84.0/lyzbcy-hr-agent.zip</code></li>
       <li>lyzbcy-ai-ptu · <code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.83.0/lyzbcy-ai-ptu.zip</code></li>
       <li>lyzbcy-agents-writer · <code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.81.0/lyzbcy-agents-writer.zip</code></li>
       <li>lyzbcy-group-ai-digest：<code>https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.79.0/lyzbcy-group-ai-digest.zip</code></li>
@@ -786,9 +796,10 @@
 // —— 强制刷新组件配置（发布时与 docs/version.json 同步修改）——
 window.__FR__ = {
   id: 'laoyu-miaomiao-tools',
-  version: '2026.12.26-1',
+  version: '2026.12.26-2',
   registry: 'version.json',
   changelog: [
+    "2026-12-26 新增 HR Agent 管理员 v0.1.0。动态巡检 Codex 会话，断流时从原任务接续，完工不催，额度回满时核实停工。下载包 v1.84.0。",
     "2026-12-26 每张 Skill 卡片和详情都显示累计下载次数，改名前的版本合并统计。",
     "2026-12-25 新增 lyzbcy-ai p图 v0.1.0。单人照片可分开修肤和调整轮廓，另存原尺寸 PNG 和左右对照。竖屏口播按镜头保护背景。下载包 v1.83.0。",
     "2026-12-23 捞鱼风格视频制作 v0.14.33 新增真人口播开场试剪：从观众的第一个问题出发，保留现场反应，检查第一条实用信息何时出现。下载包 v1.82.0。",
@@ -927,6 +938,7 @@ window.__FR__ = {
 <script>
 // release 直链填入（push 后由部署脚本/手动更新 tag）
 const RELEASES = {
+  "lyzbcy-hr-agent": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.84.0/lyzbcy-hr-agent.zip",
   "lyzbcy-ai-ptu": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.83.0/lyzbcy-ai-ptu.zip",
   "lyzbcy-agents-writer": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.81.0/lyzbcy-agents-writer.zip",
   "lyzbcy-group-ai-digest": "https://github.com/lyzbcy/laoyu-miaomiao-tools/releases/download/v1.79.0/lyzbcy-group-ai-digest.zip",
@@ -962,7 +974,7 @@ document.getElementById('dl-glm53-zcode-eval').href = RELEASES['glm53-zcode-eval
 function copyForAI(){
   const txt = `【捞鱼妙妙工具 · Agent Skills 收录站】
 
-这里收录捞鱼（lyzbcy）的个人 Agent Skills，每个 skill 独立打包，按需下载。共 19 个 skill：
+这里收录捞鱼（lyzbcy）的个人 Agent Skills，每个 skill 独立打包，按需下载。共 20 个 skill：
 
 1) lyzbcy-study-map（理解地图生成器）
    - 用途：把技术长文/访谈/论文/跨学科材料，生成有原文依据、能追问、能复述的交互式 HTML 理解地图；也适用于课程复习提纲、历年真题、计算题手把手演示。
@@ -1086,6 +1098,10 @@ function copyForAI(){
 19) lyzbcy-ai-ptu（lyzbcy-ai p图 · v0.1.0）
    - 本地单人照片与竖屏口播修饰，默认只修肤，按需调整轮廓。支持照片左右对照与视频人像蒙版。
    - 下载 ZIP ${RELEASES['lyzbcy-ai-ptu']}
+
+20) lyzbcy-hr-agent（HR Agent 管理员 · v0.1.0）
+   - 动态巡检 Codex 会话，断流时从原任务接续，完成后不催，额度回满时核实停工。
+   - 下载 ZIP ${RELEASES['lyzbcy-hr-agent']}
 
 仓库：https://github.com/lyzbcy/laoyu-miaomiao-tools
 介绍页：https://lyzbcy.github.io/laoyu-miaomiao-tools/`;

@@ -30,6 +30,7 @@ SKILLS_DIR = REPO_ROOT / "skills"
 
 # skill 目录名 → release asset 文件名（保持稳定，站点链接靠它）
 ASSET_NAMES = {
+    "lyzbcy-hr-agent": "lyzbcy-hr-agent.zip",
     "lyzbcy-ai-ptu": "lyzbcy-ai-ptu.zip",
     "lyzbcy-agents-writer": "lyzbcy-agents-writer.zip",
     "lyzbcy-group-ai-digest": "lyzbcy-group-ai-digest.zip",

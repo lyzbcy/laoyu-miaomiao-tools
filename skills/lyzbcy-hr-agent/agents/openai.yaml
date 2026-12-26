@@ -1,0 +1,4 @@
+interface:
+  display_name: "HR Agent 管理员"
+  short_description: "动态巡检 Codex 任务，断流时接续，完工不催，额度回满时停工"
+  default_prompt: "请用 $lyzbcy-hr-agent 每五分钟巡检当前和新开的用户任务，断流时可通知原会话接续，完成就不再催，周额度回满时通知在跑的任务停工并核实。"
