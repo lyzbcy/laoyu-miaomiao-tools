@@ -73,7 +73,11 @@
   .card-cat{display:inline-block;color:#d2a8ff;font-size:.74rem;background:rgba(163,113,247,.13);border:1px solid rgba(163,113,247,.4);padding:1px 8px;border-radius:10px}
   .skill-head .cat-badge{color:#d2a8ff;font-size:.8rem;background:rgba(163,113,247,.13);border:1px solid rgba(163,113,247,.4);padding:2px 10px;border-radius:10px}
   .card-tag{color:var(--muted);font-size:.88rem;margin:10px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:1}
-  .card-more{margin-top:12px;color:var(--accent);font-size:.85rem;font-weight:600}
+  .card-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 12px;margin-top:15px;padding-top:12px;border-top:1px solid var(--border)}
+  .skill-downloads{font-size:.84rem;font-variant-numeric:tabular-nums;color:#a4e6ca;font-weight:550;white-space:nowrap}
+  .skill-head .skill-downloads{border-radius:12px;padding:3px 10px;background:#49ce9414;border:1px solid #49ce943d}
+  .download-note{font-size:.83rem;line-height:1.7;color:#9ba8b7;margin:0 0 16px}
+  .card-more{color:var(--accent);font-size:.85rem;font-weight:600}
 
   .shop-empty{text-align:center;color:var(--muted);padding:56px 0 20px;font-size:1rem}
 
@@ -193,6 +197,7 @@
     <span class="shop-count" id="shop-count"></span>
   </div>
 
+  <p class="download-note">下载次数汇总 GitHub 各正式版本的 ZIP，含更新和重复下载。统计截至 <time id="downloads-day"></time>。</p>
   <div class="shop-grid" id="shop-grid"></div>
   <div class="shop-empty" id="shop-empty" hidden>😕 没有找到匹配的 skill，换个关键词试试</div>
   <nav class="pager" id="pager" aria-label="skill 分页"></nav>
@@ -781,9 +786,10 @@
 // —— 强制刷新组件配置（发布时与 docs/version.json 同步修改）——
 window.__FR__ = {
   id: 'laoyu-miaomiao-tools',
-  version: '2026.12.25-1',
+  version: '2026.12.26-1',
   registry: 'version.json',
   changelog: [
+    "2026-12-26 每张 Skill 卡片和详情都显示累计下载次数，改名前的版本合并统计。",
     "2026-12-25 新增 lyzbcy-ai p图 v0.1.0。单人照片可分开修肤和调整轮廓，另存原尺寸 PNG 和左右对照。竖屏口播按镜头保护背景。下载包 v1.83.0。",
     "2026-12-23 捞鱼风格视频制作 v0.14.33 新增真人口播开场试剪：从观众的第一个问题出发，保留现场反应，检查第一条实用信息何时出现。下载包 v1.82.0。",
     "2026-12-21 捞鱼式任务书 v0.3.0 支持单文件交接。把操作约定、写法和进度放在同一份任务书里，收件人无需安装配套工具。下载包 v1.81.0。",
@@ -1108,6 +1114,7 @@ function copyForAI(){
   var SKILLS = [].slice.call(document.querySelectorAll('article.skill-detail')).map(function(a){
     return {
       id: a.id,
+      zip: (a.querySelector('a.btn-zip')?.href || '').split('/').pop(),
       name: a.getAttribute('data-name') || a.id,
       title: a.getAttribute('data-title') || a.getAttribute('data-name') || a.id,
       grad: a.getAttribute('data-grad') || 'linear-gradient(135deg,#21262d,#30363d)',
@@ -1121,6 +1128,103 @@ function copyForAI(){
     };
   });
   if (countTitle) countTitle.textContent = SKILLS.length;
+
+  // All public release ZIPs, including updates and renamed packages.
+  const renamed = {
+    'software-video-production.zip':'lyzbcy-laoyu-video-production.zip',
+    'lyzbcy-xhs-comment-check.zip':'lyzbcy-xhs-agent.zip'
+  };
+  const packages = new Set(SKILLS.map(s => s.zip));
+  const seed = {
+    "at": 1798266906211,
+    "counts": {
+        "lyzbcy-ai-ptu.zip": 4,
+        "lyzbcy-laoyu-video-production.zip": 71,
+        "lyzbcy-agents-writer.zip": 16,
+        "lyzbcy-group-ai-digest.zip": 20,
+        "lyzbcy-video-publish-assistant.zip": 47,
+        "lyzbcy-qinchuan-scriptwriter.zip": 10,
+        "lyzbcy-laoyu-ppt.zip": 8,
+        "lyzbcy-fitness-tracker.zip": 20,
+        "lyzbcy-customer-insight-review.zip": 8,
+        "lyzbcy-wechat-autopublish.zip": 17,
+        "lyzbcy-tudou-mentor.zip": 16,
+        "lyzbcy-qq-napcat-messenger.zip": 19,
+        "lyzbcy-video-prompt-polish.zip": 32,
+        "lyzbcy-shared-regression.zip": 12,
+        "lyzbcy-xhs-agent.zip": 16,
+        "lyzbcy-laotian-cosleader.zip": 19,
+        "lyzbcy-glm53-zcode-eval.zip": 12,
+        "lyzbcy-last-1-percent.zip": 10,
+        "lyzbcy-study-map.zip": 4
+    }
+};
+  const cacheKey = 'laoyu-miaomiao-tools:downloads:1';
+  const chinaDay = t => Math.floor((t + 28800000) / 86400000);
+  const countOk = x => Number.isSafeInteger(x) && x >= 0;
+  let snapshot = seed;
+  function showCount(node) {
+    const value = snapshot.counts[node.dataset.package];
+    node.textContent = countOk(value) ? '累计下载 ' + value.toLocaleString('zh-CN') + ' 次' : '下载统计待更新';
+    node.title = 'GitHub 正式版 ZIP，含历史版本、更新和重复下载';
+  }
+  function badge(skill) {
+    const tag = document.createElement('span');
+    tag.className = 'skill-downloads';
+    tag.dataset.package = skill.zip;
+    showCount(tag);
+    return tag;
+  }
+  function showSnapshot(value) {
+    snapshot = value;
+    document.querySelectorAll('.skill-downloads').forEach(showCount);
+    document.getElementById('downloads-day').textContent = new Date(value.at + 28800000).toISOString().slice(0,10);
+  }
+  function loadCached() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(cacheKey));
+      if (saved && Number.isSafeInteger(saved.at) && saved.at >= seed.at && saved.at <= Date.now() + 60000 &&
+          [...packages].every(key => countOk(saved.counts[key]))) showSnapshot(saved);
+    } catch (_) {}
+  }
+  async function updateDownloads() {
+    loadCached();
+    if (location.protocol === 'file:' || (snapshot !== seed && chinaDay(snapshot.at) === chinaDay(Date.now()))) return;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    try {
+      const counts = Object.create(null);
+      const seen = new Set();
+      // Fixed origin and page numbers. Never request one URL per card.
+      for (let page=1; ; page++) {
+        if (page > 20) return;
+        const url = 'https://api.github.com/repos/lyzbcy/laoyu-miaomiao-tools/releases?per_page=100&page=' + page;
+        const res = await fetch(url,{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});
+        if (!res.ok) return;
+        const releases = await res.json();
+        if (!Array.isArray(releases)) return;
+        for (const release of releases) {
+          if (release.draft !== false || release.prerelease !== false) continue;
+          if (!Array.isArray(release.assets)) return;
+          for (const asset of release.assets) {
+            const key = renamed[asset.name] || asset.name;
+            if (!packages.has(key)) continue;
+            if (asset.state !== 'uploaded' || !countOk(asset.id) || !countOk(asset.download_count)) return;
+            if (seen.has(asset.id)) continue;
+            seen.add(asset.id);
+            counts[key] = (counts[key] || 0) + asset.download_count;
+          }
+        }
+        if (releases.length < 100 && !/rel="next"/.test(res.headers.get('Link') || '')) break;
+      }
+      // Never replace an entire set with a partial response or a real number with a missing value.
+      if (![...packages].every(key => countOk(counts[key]))) return;
+      showSnapshot({at:Date.now(),counts});
+      localStorage.setItem(cacheKey,JSON.stringify(snapshot));
+    } catch (_) {
+      // Offline, rate-limited, or storage blocked. Keep the dated numbers already on screen.
+    } finally { clearTimeout(timeout); }
+  }
 
   var filtered = SKILLS.slice();
   var page = 1;
@@ -1162,7 +1266,8 @@ function copyForAI(){
         '<div class="card-title-row">' + iconHtml + '<h3>' + s.title + '</h3></div>' +
         '<div class="card-chips">' + (s.ver ? '<span class="card-ver">' + s.ver + '</span>' : '') + (s.cat ? '<span class="card-cat">' + s.cat + '</span>' : '') + '</div>' +
         '<p class="card-tag">' + s.tagline + '</p>' +
-        '<div class="card-more">查看详情 →</div>';
+        '<div class="card-foot"><span class="card-more">查看详情 →</span></div>';
+      body.querySelector('.card-foot').prepend(badge(s));
       card.appendChild(body);
       card.addEventListener('click', function(){ openModal(s); });
       card.addEventListener('keydown', function(e){
@@ -1251,6 +1356,7 @@ function copyForAI(){
     // 克隆静态详情（去掉 id，避免与源重复）
     var clone = s.el.cloneNode(true);
     clone.className = 'modal-detail';
+    clone.querySelector('.skill-head').appendChild(badge(s));
     clone.removeAttribute('id');
     [].slice.call(clone.querySelectorAll('[id]')).forEach(function(n){ n.removeAttribute('id'); });
     modalBody.innerHTML = '';
@@ -1335,6 +1441,8 @@ function copyForAI(){
   else window.addEventListener('load', function(){ setTimeout(function(){ handleHash(true); }, 50); });
 
   // —— 初始渲染 ——
+  showSnapshot(seed);
+  updateDownloads();
   renderGrid(); renderPager();
 
   // 暴露给自动化测试 / 控制台调试
