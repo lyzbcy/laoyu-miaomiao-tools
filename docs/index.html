@@ -796,9 +796,10 @@
 // —— 强制刷新组件配置（发布时与 docs/version.json 同步修改）——
 window.__FR__ = {
   id: 'laoyu-miaomiao-tools',
-  version: '2026.12.26-2',
+  version: '2026.12.26-3',
   registry: 'version.json',
   changelog: [
+    "2026-12-26 补齐 HR Agent 管理员累计下载快照，GitHub 暂时不可用时也能显示最近统计。",
     "2026-12-26 新增 HR Agent 管理员 v0.1.0。动态巡检 Codex 会话，断流时从原任务接续，完工不催，额度回满时核实停工。下载包 v1.84.0。",
     "2026-12-26 每张 Skill 卡片和详情都显示累计下载次数，改名前的版本合并统计。",
     "2026-12-25 新增 lyzbcy-ai p图 v0.1.0。单人照片可分开修肤和调整轮廓，另存原尺寸 PNG 和左右对照。竖屏口播按镜头保护背景。下载包 v1.83.0。",
@@ -1152,8 +1153,9 @@ function copyForAI(){
   };
   const packages = new Set(SKILLS.map(s => s.zip));
   const seed = {
-    "at": 1798266906211,
+    "at": 1798294297714,
     "counts": {
+        "lyzbcy-hr-agent.zip": 4,
         "lyzbcy-ai-ptu.zip": 4,
         "lyzbcy-laoyu-video-production.zip": 71,
         "lyzbcy-agents-writer.zip": 16,
