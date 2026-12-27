@@ -1,10 +1,12 @@
 {
   "name": "lyzbcy-hr-agent",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "sha256": {
-    "CHANGELOG.md": "71aeb3aafc03da59ad2c811c7942528dc6986522042c882c0b46718cb02879cd",
-    "SKILL.md": "1bd87fa3a085c9adbf5d8570cab6e4107119be33984c75f9547d059b9ff6b54b",
-    "agents/openai.yaml": "18a65f988e7679b364404a98ca1c7e19eefd94be8aab61f44f7f866a2f016482",
-    "scripts/check.py": "e0f7c7c6f482140d5d5f872db2cd48d667b15bbc455fedf3f9f73fce9a3fc391"
+    "CHANGELOG.md": "92956b6b734876ed94d264a3f02d0d8d795df4443291e433cc40d2fd6acc12cb",
+    "SKILL.md": "dbba4d828cd58087e3fe754f3d7a91c300dc35c10b8299621e5886965fa02eec",
+    "agents/openai.yaml": "8fb7e143bc72b847f5c7bd007960e6b558b3ca36c322b72c88e9a272c3759920",
+    "references/duty.md": "4bd096ba04ba865243ee90fbeb772d6e4d517a2194f3fed973ae700d2b66f1d2",
+    "scripts/check.py": "4bf2955a7b43133d57c7762f5db80ac292ced9df9fdf15ff8854ac425fd1a40d",
+    "scripts/resources.ps1": "2c94483fa3d4150c738c40ea83787046c36be629ba49bcbedfa495b63b8ad34e"
   }
 }
