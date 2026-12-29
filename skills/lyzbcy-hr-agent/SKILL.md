@@ -1,14 +1,16 @@
 ---
 name: lyzbcy-hr-agent
-description: 在 Codex 里用 HR Agent（中书省）看管多个会话。适用于定时巡检、断流接续、按周额度调节任务、重置收班，以及用户要求的夜间代管、温度和磁盘巡检。单问用量时只查一次。
+description: 在 Codex 里用 HR Agent（中书省）看管多个会话。适用于定时巡检、断流接续、按周额度调节任务、重置收班，以及用户要求的夜间代管、定时重启前后交接、温度和磁盘巡检。单问用量时只查一次。
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
   files:
     - SKILL.md
     - agents/openai.yaml
     - scripts/check.py
     - scripts/resources.ps1
     - references/duty.md
+    - references/restart.md
+    - scripts/handoff.py
     - CHANGELOG.md
     - update.json
 ---
@@ -23,6 +25,10 @@ metadata:
 - 核实 `get_usage_limits`、`list_threads`、`read_thread` 和需要时的 `send_message_to_thread`。缺能力就说明影响，别改数据库、切账号或强退应用。仅用户要求定时才查重并建当前聊天的 heartbeat；默认每 5 分钟，回读目标、启用状态与周期。休眠、断网或中控忙可能延迟。
 - 在私有工作区按班次隔离状态，单写者、临时文件写完再替换。记录主机与会话 ID、授权和排除项、时区、自动化 ID、账户本地标识、桶与窗长、稳定基线、最近 6 组带时间的读数、最近成功巡检时间、纳管回合、已发回执、待停项及停工标志。不存聊天正文、网址或凭据，不写安装目录或公开仓库。
 - 需要夜间代管、资源管理、授权开新会话或临近刷新加密巡检时，读 [值班选项](references/duty.md)。定时提示只带本轮范围、状态和规则路径、权限、周期切换与收班条件。先验证下轮能读到规则，不必每分钟重放长篇历史。
+
+## 重启不是断流
+
+涉及无人值守或计划重启，先读[离线重启与在线交接](references/restart.md)。本地重启和在线提醒是两套独立机制。停工标志优先；不得仅凭到点或重新联网恢复任务。
 
 ## 每轮第一件事：读额度，不用时钟猜重置
 

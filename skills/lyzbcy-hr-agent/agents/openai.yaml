@@ -1,4 +1,4 @@
 interface:
   display_name: "HR Agent 管理员"
-  short_description: "巡检 Codex 会话，断流时接续，复核额度重置，按需管理夜间任务和整机负载"
+  short_description: "巡检 Codex 会话，断流时接续，复核额度重置，核验计划重启前后的任务交接"
   default_prompt: "请用 $lyzbcy-hr-agent 每五分钟巡检本机当前和新开的用户任务，确认断流后提醒原会话接续，周额度读数冲突先暂停派发，确认重置再通知仍在跑的任务收尾并核实。"
